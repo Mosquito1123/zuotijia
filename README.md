@@ -139,6 +139,7 @@ xcodebuild test -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 | App 单元测试 `ZuoTiJiaTests` | **33 通过，0 失败**（数据层闭环、演示数据、导出、AI 设置、解题状态机、作业拆分、本地追问） |
 | UI 测试 `ZuoTiJiaUITests` | **7 个测试通过**：引导 → 答错 → 归因 → 错题本 → 重做答对；演示数据 → 学习报告 → 家长周报；示例作业批改并自动收录 2 道错题；无 AI 时手动输入进入本地引导；生物学科专项练习两题全部答对并出现总结；引导页完整无障碍审计；首页点击区域/描述审计 |
 | 截图 UI 测试 `ScreenshotUITests` | **3 个测试通过**，产出了 README 与 `docs/screenshots/` 中的全部截图 |
+| 构建验证 | 模拟器 Debug 构建通过；`Release` / `generic/platform=iOS` 未签名构建 **BUILD SUCCEEDED**（带签名归档与上传需你的 Apple Developer 账号） |
 
 更详细的验证记录、TDD 说明与已知缺口见 [`docs/TESTING.md`](docs/TESTING.md)。
 

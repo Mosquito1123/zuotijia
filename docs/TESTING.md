@@ -100,7 +100,16 @@ done
 
 截图在 `.xcresult` 中作为 `XCTAttachment` 保存；`docs/screenshots/` 中的图片由此导出并经 `sips` 压缩。
 
-## 4. 未自动覆盖 / 已知缺口
+## 4. 构建验证
+
+| 构建 | 命令 | 结果 |
+| --- | --- | --- |
+| 模拟器 Debug（generic iOS Simulator） | `xcodebuild -project ZuoTiJia.xcodeproj -scheme ZuoTiJia -destination 'generic/platform=iOS Simulator' -derivedDataPath .artifacts/DerivedData build CODE_SIGNING_ALLOWED=NO` | **BUILD SUCCEEDED**；无源码警告；确认 `PrivacyInfo.xcprivacy` 已打包、`CFBundleDisplayName = 做题家` |
+| 真机 Release（generic iOS，未签名） | `xcodebuild -project ZuoTiJia.xcodeproj -scheme ZuoTiJia -configuration Release -destination 'generic/platform=iOS' -derivedDataPath .artifacts/DerivedDataRelease build CODE_SIGNING_ALLOWED=NO` | **BUILD SUCCEEDED**，产出 `Release-iphoneos/ZuoTiJia.app`（未签名，不能直接安装/上传） |
+
+带签名归档、导出与上传步骤见 [`RELEASE.md`](RELEASE.md)。这些步骤需要开发者账号与证书，未在本机执行。
+
+## 5. 未自动覆盖 / 已知缺口
 
 - **真实 DeepSeek 网络请求**：自动测试通过 `URLProtocol` 桩验证协议与错误映射，没有在 CI 中用真实 Key 调用 DeepSeek（避免密钥与外部依赖）。真机/手动验证步骤见 `docs/RELEASE.md`。
 - **相机与 OCR**：模拟器没有相机，自动测试覆盖相册/手动/示例路径；相机拍题与 Vision OCR 的准确率需要在真机人工回归。
@@ -110,7 +119,7 @@ done
 - **多语言与多设备**：仅简体中文、iPhone 竖屏；未做 iPad 专门布局、横屏或本地化。
 - **首页超大字号**：见 3.1；其余主要页面使用 Dynamic Type 文本样式，但未逐个做 Accessibility XXL 截图层面的自动化断言。
 
-## 5. 无障碍人工检查清单
+## 6. 无障碍人工检查清单
 
 - 配色：正文与背景对比度 ≥ 4.5:1（深色模式另有色板，已检查首页）。
 - 触控：可点击控件 ≥ 44×44pt。
