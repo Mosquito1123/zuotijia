@@ -128,7 +128,7 @@ public struct ProfileSnapshot: Codable, Hashable, Sendable {
 
     public var stageName: String {
         switch grade {
-        case 1...6: "小学"
+        case ...6: "小学"
         case 7...9: "初中"
         default: "高中"
         }

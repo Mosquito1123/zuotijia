@@ -1,0 +1,105 @@
+name: ZuoTiJia
+options:
+  bundleIdPrefix: com.mosquito1123
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+
+packages:
+  ZuoTiJiaCore:
+    path: Packages/ZuoTiJiaCore
+
+targets:
+  ZuoTiJia:
+    type: application
+    platform: iOS
+    sources:
+      - path: ZuoTiJia
+    dependencies:
+      - package: ZuoTiJiaCore
+    settings:
+      base:
+        PRODUCT_NAME: ZuoTiJia
+        PRODUCT_BUNDLE_IDENTIFIER: com.mosquito1123.zuotijia
+        INFOPLIST_FILE: Support/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: NO
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+
+  ZuoTiJiaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ZuoTiJiaTests
+    dependencies:
+      - target: ZuoTiJia
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mosquito1123.zuotijia.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ZuoTiJia.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ZuoTiJia"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  ZuoTiJiaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ZuoTiJiaUITests
+    dependencies:
+      - target: ZuoTiJia
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mosquito1123.zuotijia.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ZuoTiJia
+
+schemes:
+  ZuoTiJia:
+    build:
+      targets:
+        ZuoTiJia: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - name: ZuoTiJiaTests
+          parallelizable: false
+        - name: ZuoTiJiaUITests
+          parallelizable: false
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  ZuoTiJia-Unit:
+    build:
+      targets:
+        ZuoTiJia: all
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - name: ZuoTiJiaTests
+          parallelizable: false

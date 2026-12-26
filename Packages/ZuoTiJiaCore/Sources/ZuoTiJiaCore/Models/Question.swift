@@ -157,11 +157,7 @@ public struct Question: Identifiable, Codable, Hashable, Sendable {
         self.stem = stem
         self.options = options
         self.answer = answer
-        var accepted = acceptedAnswers ?? [answer]
-        if !answer.isEmpty && !accepted.contains(answer) {
-            accepted.insert(answer, at: 0)
-        }
-        self.acceptedAnswers = accepted.filter { !$0.isEmpty }
+        self.acceptedAnswers = Question.normalizedAcceptedAnswers(answer: answer, candidates: acceptedAnswers ?? [answer])
         self.answerKind = answerKind
         self.hints = hints
         self.steps = steps
@@ -187,11 +183,7 @@ public struct Question: Identifiable, Codable, Hashable, Sendable {
         answer = try container.decode(String.self, forKey: .answer)
         answerKind = try container.decode(AnswerKind.self, forKey: .answerKind)
         let decodedAccepted = try container.decodeIfPresent([String].self, forKey: .acceptedAnswers) ?? [answer]
-        var accepted = decodedAccepted
-        if !answer.isEmpty && !accepted.contains(answer) {
-            accepted.insert(answer, at: 0)
-        }
-        acceptedAnswers = accepted.filter { !$0.isEmpty }
+        acceptedAnswers = Question.normalizedAcceptedAnswers(answer: answer, candidates: decodedAccepted)
         hints = try container.decodeIfPresent([String].self, forKey: .hints) ?? []
         steps = try container.decodeIfPresent([SolutionStep].self, forKey: .steps) ?? []
         commonMistakes = try container.decodeIfPresent([CommonMistake].self, forKey: .commonMistakes) ?? []
@@ -203,6 +195,14 @@ public struct Question: Identifiable, Codable, Hashable, Sendable {
         parentID = try container.decodeIfPresent(String.self, forKey: .parentID)
         sourceLabel = try container.decodeIfPresent(String.self, forKey: .sourceLabel)
             ?? (origin == .curatedVariant ? "原创变式题" : "原创示例题")
+    }
+
+    private static func normalizedAcceptedAnswers(answer: String, candidates: [String]) -> [String] {
+        var values: [String] = []
+        for candidate in [answer] + candidates where !candidate.isEmpty && !values.contains(candidate) {
+            values.append(candidate)
+        }
+        return values
     }
 
     public var isCurated: Bool { origin == .curated || origin == .curatedVariant }
