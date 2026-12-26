@@ -1,0 +1,1138 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "math-fraction-add",
+      "subject": "math",
+      "grade": 5,
+      "difficulty": 1,
+      "knowledge_points": ["异分母分数加法"],
+      "stem": "计算：1/2 + 1/3 = ？",
+      "answer": "5/6",
+      "accepted_answers": ["5/6", "六分之五"],
+      "answer_kind": "numeric",
+      "hints": [
+        "两个分数的分母不同，分数单位也不一样，能直接相加吗？",
+        "先找 2 和 3 的最小公倍数，把它们化成分母相同的分数。",
+        "1/2 = 3/6，1/3 = 2/6，接下来只把分子相加。"
+      ],
+      "steps": [
+        {"title": "通分", "detail": "2 和 3 的最小公倍数是 6，所以 1/2 = 3/6，1/3 = 2/6。"},
+        {"title": "分子相加", "detail": "3/6 + 2/6 = (3 + 2)/6 = 5/6。"},
+        {"title": "检查", "detail": "5/6 的分子和分母只有公因数 1，已经是最简分数。"}
+      ],
+      "common_mistakes": [
+        {"answer": "2/5", "error_type": "concept", "message": "不能把分子和分母分别相加。异分母分数要先通分，再只把分子相加。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "为什么要先通分？", "answer": "分母不同，分数单位就不同，就像“3 个苹果加 2 个橘子”不能直接合并。通分后分数单位相同了，才能把分子合起来。"},
+        {"question": "怎么找到公分母？", "answer": "先找两个分母的最小公倍数。2 和 3 的最小公倍数是 6，所以把 1/2 化成 3/6，把 1/3 化成 2/6。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "math-fraction-add-v1",
+      "subject": "math",
+      "grade": 5,
+      "difficulty": 1,
+      "knowledge_points": ["异分母分数加法"],
+      "stem": "计算：1/3 + 1/4 = ？",
+      "answer": "7/12",
+      "accepted_answers": ["7/12", "十二分之七"],
+      "answer_kind": "numeric",
+      "hints": [
+        "分母 3 和 4 不同，先找它们的公分母。",
+        "3 和 4 的最小公倍数是 12，把两个分数都化成分母是 12 的分数。",
+        "1/3 = 4/12，1/4 = 3/12，再把分子相加。"
+      ],
+      "steps": [
+        {"title": "通分", "detail": "3 和 4 的最小公倍数是 12：1/3 = 4/12，1/4 = 3/12。"},
+        {"title": "相加", "detail": "4/12 + 3/12 = 7/12。"},
+        {"title": "检查", "detail": "7 和 12 只有公因数 1，7/12 已经是最简分数。"}
+      ],
+      "common_mistakes": [
+        {"answer": "2/7", "error_type": "concept", "message": "分母不能直接相加，要先通分，再把分子相加。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "结果需要约分吗？", "answer": "7/12 的分子和分母只有公因数 1，已经是最简分数，不需要再约分。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "math-fraction-add"
+    },
+    {
+      "id": "math-linear-equation",
+      "subject": "math",
+      "grade": 7,
+      "difficulty": 2,
+      "knowledge_points": ["一元一次方程", "等式性质"],
+      "stem": "解方程：2x + 5 = 17，x = ？",
+      "answer": "6",
+      "accepted_answers": ["6", "x=6"],
+      "answer_kind": "numeric",
+      "hints": [
+        "目标是让 x 单独留在等号的一边，先想想多余的是哪一项。",
+        "先在等号两边同时减去 5，把 +5 消掉。",
+        "得到 2x = 12 后，两边还要同时除以 2。"
+      ],
+      "steps": [
+        {"title": "移项", "detail": "两边同时减去 5：2x + 5 - 5 = 17 - 5，得到 2x = 12。"},
+        {"title": "系数化为 1", "detail": "两边同时除以 2：x = 12 ÷ 2 = 6。"},
+        {"title": "检验", "detail": "把 x = 6 代回原方程：2 × 6 + 5 = 17，左右两边相等。"}
+      ],
+      "common_mistakes": [
+        {"answer": "12", "error_type": "method", "message": "只减去了 5 得到 2x = 12，却忘了最后还要两边同时除以 2。"}
+      ],
+      "likely_error_types": ["method", "calculation"],
+      "follow_ups": [
+        {"question": "为什么两边要同时减 5？", "answer": "等式的性质：两边同时减去同一个数，等式仍然成立。减去 5 后，左边的 +5 就消失了，离“x 单独在一边”更近一步。"},
+        {"question": "怎么检验方程的解？", "answer": "把求出的 x 代回原方程，分别算左右两边的值。如果相等，解就是对的。"}
+      ],
+      "estimated_minutes": 3,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "math-linear-equation-v1",
+      "subject": "math",
+      "grade": 7,
+      "difficulty": 2,
+      "knowledge_points": ["一元一次方程", "等式性质"],
+      "stem": "解方程：3x - 4 = 11，x = ？",
+      "answer": "5",
+      "accepted_answers": ["5", "x=5"],
+      "answer_kind": "numeric",
+      "hints": [
+        "先想办法把等号左边的 -4 消掉。",
+        "两边同时加 4，得到 3x = 15。",
+        "最后两边同时除以 3，求出 x。"
+      ],
+      "steps": [
+        {"title": "消去常数项", "detail": "两边同时加 4：3x - 4 + 4 = 11 + 4，得到 3x = 15。"},
+        {"title": "系数化为 1", "detail": "两边同时除以 3：x = 15 ÷ 3 = 5。"},
+        {"title": "检验", "detail": "把 x = 5 代回：3 × 5 - 4 = 11，左右两边相等。"}
+      ],
+      "common_mistakes": [
+        {"answer": "15", "error_type": "method", "message": "得到 3x = 15 后，还要两边同时除以 3，才能求出 x。"}
+      ],
+      "likely_error_types": ["method", "calculation"],
+      "follow_ups": [
+        {"question": "移项时符号怎么变？", "answer": "把一项从等号一边移到另一边时要变号：-4 移到右边变成 +4，所以右边是 11 + 4 = 15。"}
+      ],
+      "estimated_minutes": 3,
+      "origin": "curated_variant",
+      "parent_id": "math-linear-equation"
+    },
+    {
+      "id": "math-discount",
+      "subject": "math",
+      "grade": 6,
+      "difficulty": 2,
+      "knowledge_points": ["百分数应用", "折扣"],
+      "stem": "一件衣服原价 80 元，现在打七五折出售。现价是多少元？",
+      "answer": "60",
+      "accepted_answers": ["60", "60元"],
+      "answer_kind": "numeric",
+      "hints": [
+        "“七五折”不是便宜了 75%，而是按原价的百分之几出售？",
+        "七五折表示按原价的 75% 付款，把 75% 化成小数是 0.75。",
+        "用原价乘折扣：80 × 0.75。"
+      ],
+      "steps": [
+        {"title": "理解折扣", "detail": "七五折就是按原价的 75% 出售，75% = 0.75。"},
+        {"title": "列式计算", "detail": "现价 = 原价 × 折扣 = 80 × 0.75 = 60（元）。"},
+        {"title": "检查", "detail": "现价 60 元小于原价 80 元，而且 60 ÷ 80 = 0.75，符合七五折。"}
+      ],
+      "common_mistakes": [
+        {"answer": "20", "error_type": "concept", "message": "七五折是按原价的 75% 付款。20 元是便宜下来的钱，不是现价。"}
+      ],
+      "likely_error_types": ["concept", "reading", "calculation"],
+      "follow_ups": [
+        {"question": "七五折和七五折优惠有什么区别？", "answer": "生活中说“打七五折”就是按原价的 75% 付款。如果题目说“优惠了 25%”，那才表示便宜的部分是原价的 25%。读题时要看清问的是现价还是便宜的钱。"},
+        {"question": "八折怎么算？", "answer": "八折表示按原价的 80% 付款，也就是原价乘 0.8。比如 100 元的商品打八折是 80 元。"}
+      ],
+      "estimated_minutes": 3,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "math-discount-v1",
+      "subject": "math",
+      "grade": 6,
+      "difficulty": 1,
+      "knowledge_points": ["百分数应用", "折扣"],
+      "stem": "一本字典原价 50 元，现在打八折出售。现价是多少元？",
+      "answer": "40",
+      "accepted_answers": ["40", "40元"],
+      "answer_kind": "numeric",
+      "hints": [
+        "八折表示按原价的百分之几付款？",
+        "八折就是 80%，化成小数是 0.8。",
+        "用原价 50 元乘 0.8。"
+      ],
+      "steps": [
+        {"title": "理解折扣", "detail": "八折表示按原价的 80% 出售，80% = 0.8。"},
+        {"title": "列式计算", "detail": "现价 = 50 × 0.8 = 40（元）。"},
+        {"title": "检查", "detail": "40 ÷ 50 = 0.8，确实相当于打八折。"}
+      ],
+      "common_mistakes": [
+        {"answer": "10", "error_type": "concept", "message": "打八折是按原价的 80% 付款，10 元是省下的钱，不是现价。"}
+      ],
+      "likely_error_types": ["concept", "reading", "calculation"],
+      "follow_ups": [
+        {"question": "怎么检查折扣算得对不对？", "answer": "用现价除以原价，看结果是不是等于折扣对应的小数。例如 40 ÷ 50 = 0.8，就是八折。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "math-discount"
+    },
+    {
+      "id": "math-triangle-area",
+      "subject": "math",
+      "grade": 5,
+      "difficulty": 1,
+      "knowledge_points": ["三角形面积"],
+      "stem": "一个三角形的底是 6 厘米，高是 4 厘米，它的面积是多少平方厘米？",
+      "answer": "12",
+      "accepted_answers": ["12", "12平方厘米"],
+      "answer_kind": "numeric",
+      "hints": [
+        "先回忆三角形的面积公式。",
+        "底乘高之后，别忘了还有一步关键操作。",
+        "列式：6 × 4 ÷ 2。"
+      ],
+      "steps": [
+        {"title": "写出公式", "detail": "三角形的面积 = 底 × 高 ÷ 2，用字母表示是 S = ah ÷ 2。"},
+        {"title": "代入计算", "detail": "6 × 4 = 24，24 ÷ 2 = 12（平方厘米）。"},
+        {"title": "检查", "detail": "面积单位是平方厘米；如果把两个同样的三角形拼起来，正好是一个 6 × 4 的长方形，面积 24，所以一个三角形是 12。"}
+      ],
+      "common_mistakes": [
+        {"answer": "24", "error_type": "concept", "message": "底 × 高得到的是平行四边形的面积，三角形面积还要再除以 2。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "为什么要除以 2？", "answer": "两个完全一样的三角形可以拼成一个平行四边形，平行四边形的面积是底 × 高，所以一个三角形的面积是它的一半。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "math-triangle-area-v1",
+      "subject": "math",
+      "grade": 5,
+      "difficulty": 1,
+      "knowledge_points": ["三角形面积"],
+      "stem": "一个三角形的底是 8 厘米，高是 5 厘米，它的面积是多少平方厘米？",
+      "answer": "20",
+      "accepted_answers": ["20", "20平方厘米"],
+      "answer_kind": "numeric",
+      "hints": [
+        "三角形面积等于底乘高再除以几？",
+        "先算 8 × 5，别忘了最后除以 2。",
+        "列式：8 × 5 ÷ 2。"
+      ],
+      "steps": [
+        {"title": "写出公式", "detail": "S = ah ÷ 2。"},
+        {"title": "代入计算", "detail": "8 × 5 = 40，40 ÷ 2 = 20（平方厘米）。"},
+        {"title": "检查", "detail": "20 平方厘米正好是底 8、高 5 的长方形面积 40 的一半。"}
+      ],
+      "common_mistakes": [
+        {"answer": "40", "error_type": "concept", "message": "底 × 高后还要除以 2，40 是拼成的平行四边形面积。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "面积单位怎么写？", "answer": "底和高的单位是厘米，面积单位就是平方厘米，所以答案是 20 平方厘米。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "math-triangle-area"
+    },
+    {
+      "id": "math-pythagorean",
+      "subject": "math",
+      "grade": 8,
+      "difficulty": 2,
+      "knowledge_points": ["勾股定理"],
+      "stem": "一个直角三角形的两条直角边分别是 3 和 4，斜边长是多少？",
+      "answer": "5",
+      "accepted_answers": ["5"],
+      "answer_kind": "numeric",
+      "hints": [
+        "直角三角形的三条边之间有什么定理？",
+        "两条直角边的平方和，等于斜边的平方。",
+        "3² + 4² = 9 + 16 = 25，接下来对 25 开平方。"
+      ],
+      "steps": [
+        {"title": "写出定理", "detail": "设两条直角边为 a、b，斜边为 c，则 a² + b² = c²。"},
+        {"title": "代入计算", "detail": "3² + 4² = 9 + 16 = 25，所以 c² = 25。"},
+        {"title": "开平方", "detail": "边长不能为负，所以 c = 5。"}
+      ],
+      "common_mistakes": [
+        {"answer": "7", "error_type": "concept", "message": "勾股定理是两条直角边的平方和等于斜边的平方，不是直接把两条边相加。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "哪条边是斜边？", "answer": "直角所对的那条边是斜边，也是直角三角形里最长的一条边。题目给出的 3 和 4 是两条直角边，要求的斜边就是 c。"}
+      ],
+      "estimated_minutes": 3,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "math-pythagorean-v1",
+      "subject": "math",
+      "grade": 8,
+      "difficulty": 2,
+      "knowledge_points": ["勾股定理"],
+      "stem": "一个直角三角形的两条直角边分别是 6 和 8，斜边长是多少？",
+      "answer": "10",
+      "accepted_answers": ["10"],
+      "answer_kind": "numeric",
+      "hints": [
+        "两条直角边的平方和等于斜边的平方。",
+        "先算 6² + 8²，再看结果是谁的平方。",
+        "6² + 8² = 36 + 64 = 100，对 100 开平方。"
+      ],
+      "steps": [
+        {"title": "写出定理", "detail": "a² + b² = c²。"},
+        {"title": "代入计算", "detail": "6² + 8² = 36 + 64 = 100，所以 c² = 100。"},
+        {"title": "开平方", "detail": "c = √100 = 10。"}
+      ],
+      "common_mistakes": [
+        {"answer": "14", "error_type": "concept", "message": "两条直角边不能直接相加，要先用勾股定理求平方和，再开平方。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "常见的勾股数有哪些？", "answer": "3、4、5 和 6、8、10 都是常见的勾股数；6、8、10 正好是 3、4、5 同时扩大到原来的 2 倍。"}
+      ],
+      "estimated_minutes": 3,
+      "origin": "curated_variant",
+      "parent_id": "math-pythagorean"
+    },
+    {
+      "id": "chinese-idiom",
+      "subject": "chinese",
+      "grade": 7,
+      "difficulty": 2,
+      "knowledge_points": ["字形辨析", "成语积累"],
+      "stem": "下列词语中，字形全部正确的一项是（ ）",
+      "options": [
+        {"id": "A", "text": "迫不急待"},
+        {"id": "B", "text": "一如继往"},
+        {"id": "C", "text": "再接再厉"},
+        {"id": "D", "text": "变本加励"}
+      ],
+      "answer": "C",
+      "accepted_answers": ["C"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "注意这几组同音字：及/急、既/继、厉/励。",
+        "“迫不及待”表示急得不能再等，“及”有“赶上”的意思；“一如既往”的“既”表示“已经”。",
+        "用排除法：先找出 A、B、D 中写错的字，剩下的就是答案。"
+      ],
+      "steps": [
+        {"title": "看 A 项", "detail": "“迫不急待”应写作“迫不及待”，“及”是“赶上、达到”的意思。"},
+        {"title": "看 B、D 项", "detail": "“一如继往”应写作“一如既往”；“变本加励”应写作“变本加厉”。"},
+        {"title": "确定答案", "detail": "“再接再厉”字形全部正确，选 C。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "memory", "message": "“迫不及待”的“及”是“赶上、达到”的意思，不是“着急”的“急”。"},
+        {"answer": "B", "error_type": "memory", "message": "“一如既往”的“既”表示“已经”，不能写成“继续”的“继”。"},
+        {"answer": "D", "error_type": "memory", "message": "“变本加厉”的“厉”是“猛烈、加重”的意思，不是“鼓励”的“励”。"}
+      ],
+      "likely_error_types": ["memory", "reading"],
+      "follow_ups": [
+        {"question": "怎么区分“厉”和“励”？", "answer": "“厉”有严厉、猛烈、奋勉的意思，如“再接再厉”“变本加厉”；“励”是鼓励、激励，如“励志”“奖励”。可以结合成语意思来记。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "chinese-idiom-v1",
+      "subject": "chinese",
+      "grade": 7,
+      "difficulty": 2,
+      "knowledge_points": ["字形辨析", "成语积累"],
+      "stem": "下列词语中，字形全部正确的一项是（ ）",
+      "options": [
+        {"id": "A", "text": "再所不辞"},
+        {"id": "B", "text": "脍炙人口"},
+        {"id": "C", "text": "走头无路"},
+        {"id": "D", "text": "心无旁鹜"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "逐项想想成语的意思，再判断有没有同音别字。",
+        "“在所不辞”表示决不推辞；“走投无路”的“投”是“投奔”的意思；“心无旁骛”的“骛”下面是“马”。",
+        "先排除 A、C、D 中的错别字，剩下的就是答案。"
+      ],
+      "steps": [
+        {"title": "看 A、C 项", "detail": "“再所不辞”应写作“在所不辞”；“走头无路”应写作“走投无路”。"},
+        {"title": "看 D 项", "detail": "“心无旁鹜”应写作“心无旁骛”，“骛”指追求、专心。"},
+        {"title": "确定答案", "detail": "“脍炙人口”字形全部正确，选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "memory", "message": "“在所不辞”的“在”表示“处于、在于”，不是“再一次”的“再”。"},
+        {"answer": "C", "error_type": "memory", "message": "“走投无路”的“投”是“投奔”的意思，不是“头”的“头”。"},
+        {"answer": "D", "error_type": "memory", "message": "“心无旁骛”的“骛”下面是“马”，表示专心追求，不是“鸭子”的“鹜”。"}
+      ],
+      "likely_error_types": ["memory", "reading"],
+      "follow_ups": [
+        {"question": "“脍炙人口”是什么意思？", "answer": "“脍”是切细的肉，“炙”是烤肉，都是人们爱吃的东西。后来用“脍炙人口”比喻好的诗文或事物受到人们称赞和传诵。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "chinese-idiom"
+    },
+    {
+      "id": "chinese-poem",
+      "subject": "chinese",
+      "grade": 8,
+      "difficulty": 1,
+      "knowledge_points": ["古诗文默写", "登飞来峰"],
+      "stem": "补写诗句：不畏浮云遮望眼，________。",
+      "answer": "自缘身在最高层",
+      "accepted_answers": ["自缘身在最高层"],
+      "answer_kind": "exact_text",
+      "hints": [
+        "这两句出自王安石的《登飞来峰》。",
+        "“不畏”和“自缘”构成因果关系：为什么不怕浮云遮住视线？",
+        "后半句点明原因：因为自己站在塔的最高层。注意是“自缘”，不是“只缘”。"
+      ],
+      "steps": [
+        {"title": "确认出处", "detail": "诗句出自王安石《登飞来峰》：“不畏浮云遮望眼，自缘身在最高层。”"},
+        {"title": "默写", "detail": "后半句是“自缘身在最高层”。"},
+        {"title": "检查字形", "detail": "“自缘”不要写成“只缘”，“层”不要写成“曾”。"}
+      ],
+      "common_mistakes": [
+        {"answer": "只缘身在最高层", "error_type": "memory", "message": "原句是“自缘身在最高层”，“自缘”表示“只因为自己身在最高层”，原诗用“自”，不是“只”。"}
+      ],
+      "likely_error_types": ["memory", "reading"],
+      "follow_ups": [
+        {"question": "这首诗表达了什么？", "answer": "《登飞来峰》借登高望远，表达了诗人不怕困难、敢于变法革新的远大抱负。“不畏浮云遮望眼，自缘身在最高层”常用来勉励人站得高、看得远。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "chinese-poem-v1",
+      "subject": "chinese",
+      "grade": 8,
+      "difficulty": 1,
+      "knowledge_points": ["古诗文默写", "望岳"],
+      "stem": "补写诗句：会当凌绝顶，________。",
+      "answer": "一览众山小",
+      "accepted_answers": ["一览众山小"],
+      "answer_kind": "exact_text",
+      "hints": [
+        "这两句出自杜甫的《望岳》。",
+        "诗人想象自己登上泰山之巅，向四周望去会看到什么？",
+        "后半句写群山在脚下都显得矮小，注意“览”和“小”的写法。"
+      ],
+      "steps": [
+        {"title": "确认出处", "detail": "诗句出自杜甫《望岳》：“会当凌绝顶，一览众山小。”"},
+        {"title": "默写", "detail": "后半句是“一览众山小”。"},
+        {"title": "检查字形", "detail": "“览”下面是“见”，不要写成“揽”；“小”不要漏写。"}
+      ],
+      "common_mistakes": [
+        {"answer": "一览众山晓", "error_type": "memory", "message": "原句是“一览众山小”，写的是泰山之高、众山之小，不是“拂晓”的“晓”。"}
+      ],
+      "likely_error_types": ["memory", "reading"],
+      "follow_ups": [
+        {"question": "“会当”是什么意思？", "answer": "“会当”是“终当、终要”的意思，表示诗人一定要登上泰山绝顶的决心，洋溢着不怕困难、勇于攀登的豪情。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "chinese-poem"
+    },
+    {
+      "id": "english-present-simple",
+      "subject": "english",
+      "grade": 6,
+      "difficulty": 1,
+      "knowledge_points": ["一般现在时", "主谓一致"],
+      "stem": "She ______ to school by bike every day.",
+      "options": [
+        {"id": "A", "text": "go"},
+        {"id": "B", "text": "goes"},
+        {"id": "C", "text": "going"},
+        {"id": "D", "text": "went"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "先找句子里的时间标志词：every day。",
+        "主语 She 是第几人称？一般现在时里动词要怎样变化？",
+        "一般现在时中，第三人称单数主语后面的动词要加 -s 或 -es。"
+      ],
+      "steps": [
+        {"title": "判断时态", "detail": "every day 表示经常发生的动作，用一般现在时。"},
+        {"title": "判断主语", "detail": "主语 She 是第三人称单数。"},
+        {"title": "选择动词形式", "detail": "go 的第三人称单数形式是 goes，所以选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "concept", "message": "主语是第三人称单数 She，一般现在时的动词要用 goes。"},
+        {"answer": "D", "error_type": "memory", "message": "every day 表示经常发生，用一般现在时；went 是过去式。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "什么时候动词要加 s？", "answer": "一般现在时中，当主语是第三人称单数（he、she、it、my brother 等）时，动词要加 -s 或 -es。主语是 I、you、we、they 或复数名词时，用动词原形。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "english-present-simple-v1",
+      "subject": "english",
+      "grade": 6,
+      "difficulty": 1,
+      "knowledge_points": ["一般现在时", "主谓一致"],
+      "stem": "My brother ______ football every Sunday.",
+      "options": [
+        {"id": "A", "text": "play"},
+        {"id": "B", "text": "plays"},
+        {"id": "C", "text": "playing"},
+        {"id": "D", "text": "played"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "every Sunday 表示经常发生的动作，应该用什么时态？",
+        "主语 My brother 相当于 he，是第三人称单数。",
+        "一般现在时里，第三人称单数后面的动词 play 要变成什么？"
+      ],
+      "steps": [
+        {"title": "判断时态", "detail": "every Sunday 表示习惯性动作，用一般现在时。"},
+        {"title": "判断主语", "detail": "My brother 是第三人称单数，相当于 he。"},
+        {"title": "选择动词形式", "detail": "play 的第三人称单数形式是 plays，选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "concept", "message": "主语 My brother 是第三人称单数，动词要用 plays。"},
+        {"answer": "D", "error_type": "memory", "message": "every Sunday 表示经常发生，用一般现在时；played 是过去式。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "主语是 My parents 时动词怎么变？", "answer": "My parents 是复数主语，一般现在时中动词用原形，所以是 My parents play football。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "english-present-simple"
+    },
+    {
+      "id": "english-fill-blank",
+      "subject": "english",
+      "grade": 7,
+      "difficulty": 2,
+      "knowledge_points": ["现在完成时", "过去分词"],
+      "stem": "用括号内单词的适当形式填空：I have already ______ (finish) my homework.",
+      "answer": "finished",
+      "accepted_answers": ["finished"],
+      "answer_kind": "exact_text",
+      "hints": [
+        "找找句子里的助动词 have 和 already，它们提示了什么时态？",
+        "现在完成时的结构是 have/has + 过去分词。",
+        "finish 是规则动词，它的过去分词在词尾加 -ed。"
+      ],
+      "steps": [
+        {"title": "识别时态", "detail": "have + already + 动词，表示“已经完成”，用现在完成时。"},
+        {"title": "写出过去分词", "detail": "finish 是规则动词，过去分词是 finished。"},
+        {"title": "检查句意", "detail": "I have already finished my homework. 意为“我已经完成作业了”，通顺正确。"}
+      ],
+      "common_mistakes": [
+        {"answer": "finish", "error_type": "concept", "message": "have 后面要接过去分词；finish 的过去分词是 finished。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "现在完成时的结构是什么？", "answer": "主语 + have/has + 过去分词。主语是第三人称单数时用 has，其他人称用 have。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "english-fill-blank-v1",
+      "subject": "english",
+      "grade": 7,
+      "difficulty": 2,
+      "knowledge_points": ["现在完成时", "过去分词"],
+      "stem": "用括号内单词的适当形式填空：She has ______ (live) here for five years.",
+      "answer": "lived",
+      "accepted_answers": ["lived"],
+      "answer_kind": "exact_text",
+      "hints": [
+        "has 和 for five years 提示了什么时态？",
+        "现在完成时的结构是 have/has + 过去分词。",
+        "live 以字母 e 结尾，变过去分词时只加 -d。"
+      ],
+      "steps": [
+        {"title": "识别时态", "detail": "has + for five years 表示从过去持续到现在，用现在完成时。"},
+        {"title": "写出过去分词", "detail": "live 的过去分词是 lived。"},
+        {"title": "检查句意", "detail": "She has lived here for five years. 意为“她在这里住了五年了”。"}
+      ],
+      "common_mistakes": [
+        {"answer": "live", "error_type": "concept", "message": "has 后面要用过去分词；live 的过去分词是 lived。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "for five years 能换成 since 吗？", "answer": "可以，但结构不同：for + 一段时间，如 for five years；since + 过去的时间点，如 since 2020。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "english-fill-blank"
+    },
+    {
+      "id": "physics-speed",
+      "subject": "physics",
+      "grade": 8,
+      "difficulty": 1,
+      "knowledge_points": ["速度计算", "平均速度"],
+      "stem": "一辆汽车 2 小时行驶了 120 千米，它的平均速度是多少千米/时？",
+      "answer": "60",
+      "accepted_answers": ["60", "60千米/时", "60km/h"],
+      "answer_kind": "numeric",
+      "hints": [
+        "速度、路程和时间之间有什么关系？",
+        "平均速度等于总路程除以总时间。",
+        "用 120 千米除以 2 小时。"
+      ],
+      "steps": [
+        {"title": "写出公式", "detail": "v = s / t，其中 s 是路程，t 是时间。"},
+        {"title": "代入计算", "detail": "v = 120 千米 ÷ 2 小时 = 60 千米/时。"},
+        {"title": "检查单位", "detail": "路程单位是千米，时间单位是小时，所以速度单位是千米/时。"}
+      ],
+      "common_mistakes": [
+        {"answer": "240", "error_type": "concept", "message": "求平均速度要用路程除以时间，不是把路程和时间相乘。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "如果时间单位换成分钟呢？", "answer": "先把 2 小时化成 120 分钟，再用 120 千米 ÷ 120 分钟 = 1 千米/分。单位变了，数值也会变，但表示的快慢一样。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "physics-speed-v1",
+      "subject": "physics",
+      "grade": 8,
+      "difficulty": 1,
+      "knowledge_points": ["速度计算", "路程计算"],
+      "stem": "声音在空气中的传播速度约为 340 米/秒，3 秒能传播多少米？",
+      "answer": "1020",
+      "accepted_answers": ["1020", "1020米"],
+      "answer_kind": "numeric",
+      "hints": [
+        "已知速度和时间，要求路程，用哪个公式？",
+        "路程 = 速度 × 时间。",
+        "用 340 米/秒乘 3 秒。"
+      ],
+      "steps": [
+        {"title": "写出公式", "detail": "由 v = s / t 变形得 s = v × t。"},
+        {"title": "代入计算", "detail": "s = 340 米/秒 × 3 秒 = 1020 米。"},
+        {"title": "检查", "detail": "1 秒传播 340 米，3 秒大约是它的 3 倍，1020 米合理。"}
+      ],
+      "common_mistakes": [
+        {"answer": "340", "error_type": "reading", "message": "题目问 3 秒传播的路程，要用速度乘时间，而不是只写速度。"}
+      ],
+      "likely_error_types": ["calculation", "reading"],
+      "follow_ups": [
+        {"question": "回声测距为什么要除以 2？", "answer": "声音从发出到听到回声，走了一个来回，路程是障碍物距离的 2 倍，所以求距离时要把总路程除以 2。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "physics-speed"
+    },
+    {
+      "id": "physics-ohm",
+      "subject": "physics",
+      "grade": 9,
+      "difficulty": 2,
+      "knowledge_points": ["欧姆定律"],
+      "stem": "一个定值电阻的阻值是 10 Ω，两端电压为 3 V，通过它的电流是多少安？",
+      "answer": "0.3",
+      "accepted_answers": ["0.3", "0.3A", "0.3安"],
+      "answer_kind": "numeric",
+      "hints": [
+        "电流、电压和电阻之间满足什么定律？",
+        "欧姆定律的公式是 I = U / R。",
+        "用 3 V 除以 10 Ω。"
+      ],
+      "steps": [
+        {"title": "写出公式", "detail": "欧姆定律：I = U / R。"},
+        {"title": "代入计算", "detail": "I = 3 V ÷ 10 Ω = 0.3 A。"},
+        {"title": "检查", "detail": "电阻是 10 Ω，电流 0.3 A，U = IR = 0.3 × 10 = 3 V，与题设一致。"}
+      ],
+      "common_mistakes": [
+        {"answer": "30", "error_type": "concept", "message": "电流等于电压除以电阻，不是电压乘电阻。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "欧姆定律怎么变形？", "answer": "I = U / R 可以变形为 U = IR（求电压）和 R = U / I（求电阻）。同一个公式，知道其中两个量就能求第三个。"}
+      ],
+      "estimated_minutes": 3,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "physics-ohm-v1",
+      "subject": "physics",
+      "grade": 9,
+      "difficulty": 2,
+      "knowledge_points": ["欧姆定律"],
+      "stem": "一个定值电阻的阻值是 5 Ω，两端电压为 2 V，通过它的电流是多少安？",
+      "answer": "0.4",
+      "accepted_answers": ["0.4", "0.4A", "0.4安"],
+      "answer_kind": "numeric",
+      "hints": [
+        "求电流用欧姆定律 I = U / R。",
+        "电压 U = 2 V，电阻 R = 5 Ω。",
+        "列式：2 ÷ 5。"
+      ],
+      "steps": [
+        {"title": "写出公式", "detail": "I = U / R。"},
+        {"title": "代入计算", "detail": "I = 2 V ÷ 5 Ω = 0.4 A。"},
+        {"title": "检查", "detail": "U = IR = 0.4 × 5 = 2 V，与题目一致。"}
+      ],
+      "common_mistakes": [
+        {"answer": "10", "error_type": "concept", "message": "求电流要用电压除以电阻，不是相乘。"}
+      ],
+      "likely_error_types": ["concept", "calculation"],
+      "follow_ups": [
+        {"question": "电流的单位是什么？", "answer": "电流的单位是安培，简称安，符号是 A。0.4 A 也可以写成 400 mA。"}
+      ],
+      "estimated_minutes": 3,
+      "origin": "curated_variant",
+      "parent_id": "physics-ohm"
+    },
+    {
+      "id": "chemistry-reaction",
+      "subject": "chemistry",
+      "grade": 9,
+      "difficulty": 2,
+      "knowledge_points": ["质量守恒定律", "化学变化的微观实质"],
+      "stem": "在化学反应前后，一定不变的是（ ）①原子种类 ②分子种类 ③原子数目 ④元素种类",
+      "options": [
+        {"id": "A", "text": "①②③"},
+        {"id": "B", "text": "①③④"},
+        {"id": "C", "text": "②③④"},
+        {"id": "D", "text": "①②④"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "从化学变化的微观实质想：分子先分成原子，原子再重新组合。",
+        "化学反应中，分子种类一定改变吗？原子种类和数目呢？",
+        "元素种类由原子种类决定；先判断②是否正确，再用排除法。"
+      ],
+      "steps": [
+        {"title": "判断分子", "detail": "化学变化生成了新物质，分子种类一定改变，所以②不正确，排除含②的选项。"},
+        {"title": "判断原子与元素", "detail": "反应前后原子的种类、数目都不变，元素种类也不变，所以①③④正确。"},
+        {"title": "确定答案", "detail": "正确的是①③④，选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "concept", "message": "化学变化中分子种类一定改变，所以含②的选项不正确。"},
+        {"answer": "D", "error_type": "concept", "message": "化学反应前后原子种类不变，但分子种类一定改变。"}
+      ],
+      "likely_error_types": ["concept", "reading"],
+      "follow_ups": [
+        {"question": "为什么分子种类一定改变？", "answer": "化学变化的本质特征是有新物质生成，新物质意味着新的分子。反应中分子拆成原子，原子重新组合成新的分子，所以分子种类一定改变。"}
+      ],
+      "estimated_minutes": 3,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "chemistry-reaction-v1",
+      "subject": "chemistry",
+      "grade": 9,
+      "difficulty": 1,
+      "knowledge_points": ["物理变化与化学变化"],
+      "stem": "下列变化中，属于化学变化的是（ ）",
+      "options": [
+        {"id": "A", "text": "冰雪融化"},
+        {"id": "B", "text": "酒精挥发"},
+        {"id": "C", "text": "铁钉生锈"},
+        {"id": "D", "text": "玻璃破碎"}
+      ],
+      "answer": "C",
+      "accepted_answers": ["C"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "判断化学变化的关键是看有没有生成新物质，而不是看有没有发光、发热等现象。",
+        "冰雪融化、酒精挥发、玻璃破碎，变化前后物质本身变了吗？",
+        "铁生锈后表面出现铁锈，铁锈还是铁吗？"
+      ],
+      "steps": [
+        {"title": "排除物理变化", "detail": "冰雪融化、酒精挥发只是状态改变，玻璃破碎只是形状改变，都没有生成新物质。"},
+        {"title": "确认化学变化", "detail": "铁钉生锈生成了新物质铁锈，属于化学变化。"},
+        {"title": "确定答案", "detail": "选 C。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "concept", "message": "冰雪融化只是状态变化，没有生成新物质，属于物理变化。"},
+        {"answer": "B", "error_type": "concept", "message": "酒精挥发只是由液态变为气态，没有生成新物质，属于物理变化。"}
+      ],
+      "likely_error_types": ["concept", "reading"],
+      "follow_ups": [
+        {"question": "化学变化一定伴随发光发热吗？", "answer": "不一定。发光发热可以帮助判断，但不是本质特征。有些化学变化很平静，比如铁生锈；有些物理变化也会发光，所以关键还是看有没有新物质生成。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "chemistry-reaction"
+    },
+    {
+      "id": "biology-photosynthesis",
+      "subject": "biology",
+      "grade": 7,
+      "difficulty": 1,
+      "knowledge_points": ["光合作用", "细胞结构"],
+      "stem": "绿色植物进行光合作用的主要场所是（ ）",
+      "options": [
+        {"id": "A", "text": "线粒体"},
+        {"id": "B", "text": "叶绿体"},
+        {"id": "C", "text": "细胞核"},
+        {"id": "D", "text": "液泡"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "光合作用需要吸收光能，并利用光能制造有机物。",
+        "植物细胞中哪个结构含有叶绿素，能吸收光能？",
+        "注意区分：线粒体和呼吸作用有关，细胞核控制遗传，液泡储存物质。"
+      ],
+      "steps": [
+        {"title": "回忆结构功能", "detail": "叶绿体含有叶绿素，能吸收光能，把二氧化碳和水合成有机物。"},
+        {"title": "对应过程", "detail": "光合作用的主要场所是叶绿体。"},
+        {"title": "确定答案", "detail": "选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "concept", "message": "线粒体是呼吸作用的主要场所；光合作用的主要场所是叶绿体。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "光合作用的原料和产物是什么？", "answer": "原料是二氧化碳和水，条件是需要光，在叶绿体中进行；产物是有机物（主要是淀粉）和氧气。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "biology-photosynthesis-v1",
+      "subject": "biology",
+      "grade": 7,
+      "difficulty": 1,
+      "knowledge_points": ["呼吸作用", "细胞结构"],
+      "stem": "植物细胞进行呼吸作用的主要场所是（ ）",
+      "options": [
+        {"id": "A", "text": "线粒体"},
+        {"id": "B", "text": "叶绿体"},
+        {"id": "C", "text": "细胞核"},
+        {"id": "D", "text": "细胞壁"}
+      ],
+      "answer": "A",
+      "accepted_answers": ["A"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "呼吸作用要分解有机物，释放能量。",
+        "哪个细胞器被称为细胞的“动力车间”？",
+        "叶绿体是光合作用的场所，别和呼吸作用弄混。"
+      ],
+      "steps": [
+        {"title": "回忆功能", "detail": "线粒体是呼吸作用的主要场所，能分解有机物并释放能量。"},
+        {"title": "排除干扰", "detail": "叶绿体与光合作用有关，细胞核控制遗传，细胞壁起保护和支持作用。"},
+        {"title": "确定答案", "detail": "选 A。"}
+      ],
+      "common_mistakes": [
+        {"answer": "B", "error_type": "concept", "message": "叶绿体是光合作用的场所；呼吸作用的主要场所是线粒体。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "植物白天和晚上都进行呼吸作用吗？", "answer": "是的，活细胞时刻都在进行呼吸作用；光合作用只在有光的条件下进行。所以植物白天同时进行光合作用和呼吸作用，晚上只进行呼吸作用。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "biology-photosynthesis"
+    },
+    {
+      "id": "history-founding",
+      "subject": "history",
+      "grade": 8,
+      "difficulty": 1,
+      "knowledge_points": ["新中国成立", "重要历史时间"],
+      "stem": "中华人民共和国成立的时间是（ ）",
+      "options": [
+        {"id": "A", "text": "1945年8月15日"},
+        {"id": "B", "text": "1949年10月1日"},
+        {"id": "C", "text": "1950年10月1日"},
+        {"id": "D", "text": "1978年12月18日"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "先排除 1945 年：那一年抗日战争取得胜利。",
+        "1949 年 10 月 1 日，开国大典在北京天安门广场举行。",
+        "1978 年与改革开放有关，不是新中国成立的时间。"
+      ],
+      "steps": [
+        {"title": "排除 A", "detail": "1945 年 8 月 15 日，日本宣布无条件投降，抗日战争胜利。"},
+        {"title": "确认 B", "detail": "1949 年 10 月 1 日，中华人民共和国中央人民政府成立，开辟了中国历史的新纪元。"},
+        {"title": "确定答案", "detail": "选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "memory", "message": "1945 年 8 月 15 日是日本宣布无条件投降、抗日战争胜利的时间。"},
+        {"answer": "D", "error_type": "memory", "message": "1978 年 12 月召开的十一届三中全会作出了改革开放的伟大决策。"}
+      ],
+      "likely_error_types": ["memory", "reading"],
+      "follow_ups": [
+        {"question": "新中国成立有什么历史意义？", "answer": "新中国的成立开辟了中国历史的新纪元，中国真正成为独立自主的国家，中国人民从此站起来了，壮大了世界和平民主和社会主义的力量。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "history-founding-v1",
+      "subject": "history",
+      "grade": 8,
+      "difficulty": 2,
+      "knowledge_points": ["改革开放", "十一届三中全会"],
+      "stem": "作出实行改革开放伟大决策的会议是（ ）",
+      "options": [
+        {"id": "A", "text": "中共八大"},
+        {"id": "B", "text": "中共十一届三中全会"},
+        {"id": "C", "text": "中共十二大"},
+        {"id": "D", "text": "中共十四大"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "这次会议召开于 1978 年 12 月。",
+        "会上作出了把党和国家工作中心转移到经济建设上来、实行改革开放的历史性决策。",
+        "中共十二大提出“走自己的道路，建设有中国特色的社会主义”；中共十四大明确提出建立社会主义市场经济体制。"
+      ],
+      "steps": [
+        {"title": "回忆时间", "detail": "1978 年 12 月，中共十一届三中全会在北京召开。"},
+        {"title": "对应内容", "detail": "会议作出实行改革开放的伟大决策，是新中国成立以来党的历史上具有深远意义的伟大转折。"},
+        {"title": "确定答案", "detail": "选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "C", "error_type": "memory", "message": "中共十二大提出建设有中国特色的社会主义；改革开放的伟大决策是在十一届三中全会上作出的。"}
+      ],
+      "likely_error_types": ["memory", "reading"],
+      "follow_ups": [
+        {"question": "十一届三中全会为什么是伟大转折？", "answer": "因为它重新确立了解放思想、实事求是的思想路线，作出把党和国家工作中心转移到经济建设上来、实行改革开放的决策，开启了改革开放和社会主义现代化建设新时期。"}
+      ],
+      "estimated_minutes": 3,
+      "origin": "curated_variant",
+      "parent_id": "history-founding"
+    },
+    {
+      "id": "geography-yangtze",
+      "subject": "geography",
+      "grade": 7,
+      "difficulty": 1,
+      "knowledge_points": ["中国河流", "长江"],
+      "stem": "长江最终注入哪个海？",
+      "options": [
+        {"id": "A", "text": "渤海"},
+        {"id": "B", "text": "黄海"},
+        {"id": "C", "text": "东海"},
+        {"id": "D", "text": "南海"}
+      ],
+      "answer": "C",
+      "accepted_answers": ["C"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "长江自西向东流，入海口在上海附近。",
+        "上海位于我国东部沿海，它东面是哪片海？",
+        "注意别和黄河弄混：黄河注入渤海。"
+      ],
+      "steps": [
+        {"title": "回忆长江概况", "detail": "长江发源于青藏高原唐古拉山脉，自西向东流经 11 个省级行政区。"},
+        {"title": "确认入海口", "detail": "长江在上海附近注入东海。"},
+        {"title": "确定答案", "detail": "选 C。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "memory", "message": "长江注入东海；黄河注入渤海，别记混。"}
+      ],
+      "likely_error_types": ["memory"],
+      "follow_ups": [
+        {"question": "长江和黄河分别注入哪里？", "answer": "长江注入东海，黄河注入渤海。可以记成“长江长、向东入东海；黄河黄、向北入渤海”。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "geography-yangtze-v1",
+      "subject": "geography",
+      "grade": 7,
+      "difficulty": 1,
+      "knowledge_points": ["中国河流", "黄河"],
+      "stem": "黄河最终注入哪个海？",
+      "options": [
+        {"id": "A", "text": "渤海"},
+        {"id": "B", "text": "黄海"},
+        {"id": "C", "text": "东海"},
+        {"id": "D", "text": "南海"}
+      ],
+      "answer": "A",
+      "accepted_answers": ["A"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "黄河呈“几”字形，自西向东流经黄土高原和华北平原。",
+        "黄河入海口在山东省，山东半岛北面是渤海。",
+        "记住：长江注入东海，黄河注入哪里？"
+      ],
+      "steps": [
+        {"title": "回忆黄河概况", "detail": "黄河发源于巴颜喀拉山脉，流经 9 个省级行政区，注入渤海。"},
+        {"title": "排除干扰", "detail": "长江注入东海，不是黄河。"},
+        {"title": "确定答案", "detail": "选 A。"}
+      ],
+      "common_mistakes": [
+        {"answer": "C", "error_type": "memory", "message": "黄河注入渤海；长江注入东海。"}
+      ],
+      "likely_error_types": ["memory"],
+      "follow_ups": [
+        {"question": "黄河为什么被称为“地上河”？", "answer": "黄河中游流经黄土高原，携带大量泥沙；下游进入华北平原后流速减慢，泥沙淤积，河床不断抬高，人们不断加高堤坝，所以部分河段河床高于两岸地面，成为“地上河”。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "geography-yangtze"
+    },
+    {
+      "id": "politics-constitution",
+      "subject": "politics",
+      "grade": 8,
+      "difficulty": 1,
+      "knowledge_points": ["宪法", "根本法"],
+      "stem": "在我国，国家的根本法是（ ）",
+      "options": [
+        {"id": "A", "text": "刑法"},
+        {"id": "B", "text": "民法典"},
+        {"id": "C", "text": "宪法"},
+        {"id": "D", "text": "未成年人保护法"}
+      ],
+      "answer": "C",
+      "accepted_answers": ["C"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "哪部法律规定国家生活中的根本问题，比如国家性质、根本制度？",
+        "哪部法律具有最高的法律效力，其他法律都不能和它相抵触？",
+        "刑法管犯罪与刑罚，民法典管民事关系，未成年人保护法保护未成年人，它们都不是根本法。"
+      ],
+      "steps": [
+        {"title": "回忆宪法地位", "detail": "宪法规定国家生活中的根本问题，是国家根本法。"},
+        {"title": "确认效力", "detail": "宪法具有最高的法律效力，是其他法律的立法基础和立法依据。"},
+        {"title": "确定答案", "detail": "选 C。"}
+      ],
+      "common_mistakes": [
+        {"answer": "B", "error_type": "concept", "message": "民法典调整平等主体之间的人身关系和财产关系，不是国家根本法；国家的根本法是宪法。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "宪法和其他法律是什么关系？", "answer": "宪法是母法，其他法律是子法。其他法律都要依据宪法制定，不得与宪法相抵触；一切法律、行政法规和地方性法规都不得同宪法相矛盾。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "politics-constitution-v1",
+      "subject": "politics",
+      "grade": 8,
+      "difficulty": 1,
+      "knowledge_points": ["宪法", "法律效力"],
+      "stem": "下列法律中，具有最高法律效力的是（ ）",
+      "options": [
+        {"id": "A", "text": "刑法"},
+        {"id": "B", "text": "宪法"},
+        {"id": "C", "text": "义务教育法"},
+        {"id": "D", "text": "环境保护法"}
+      ],
+      "answer": "B",
+      "accepted_answers": ["B"],
+      "answer_kind": "single_choice",
+      "hints": [
+        "法律效力最高，意味着其他法律都要以它为依据。",
+        "哪部法律是国家的根本法？",
+        "刑法、义务教育法、环境保护法都是根据哪部法律制定的？"
+      ],
+      "steps": [
+        {"title": "回忆地位", "detail": "宪法是国家的根本法，规定国家生活中的根本问题。"},
+        {"title": "对应效力", "detail": "宪法具有最高的法律效力，是其他法律的立法基础和立法依据。"},
+        {"title": "确定答案", "detail": "选 B。"}
+      ],
+      "common_mistakes": [
+        {"answer": "A", "error_type": "concept", "message": "刑法是惩治犯罪、保护人民的重要法律，但它要根据宪法制定，效力低于宪法。"}
+      ],
+      "likely_error_types": ["concept", "memory"],
+      "follow_ups": [
+        {"question": "为什么说宪法是“母法”？", "answer": "因为宪法规定国家根本制度和根本任务，其他法律都要依据宪法制定，不得与宪法相抵触，所以常把宪法称为“母法”，其他法律称为“子法”。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "politics-constitution"
+    },
+    {
+      "id": "science-boiling",
+      "subject": "science",
+      "grade": 4,
+      "difficulty": 1,
+      "knowledge_points": ["水的沸点", "物态变化"],
+      "stem": "在标准大气压下，水的沸点是多少摄氏度？",
+      "answer": "100",
+      "accepted_answers": ["100", "100℃", "100摄氏度"],
+      "answer_kind": "numeric",
+      "hints": [
+        "水沸腾时的温度叫沸点。",
+        "标准大气压下，水沸腾的温度是一个整百数。",
+        "它比人的正常体温高不少，但不到 150℃。"
+      ],
+      "steps": [
+        {"title": "回忆条件", "detail": "题目说的是标准大气压下的水。"},
+        {"title": "对应沸点", "detail": "标准大气压下，水在 100℃ 时沸腾，沸点是 100℃。"},
+        {"title": "检查", "detail": "0℃ 是水的凝固点，100℃ 才是沸点。"}
+      ],
+      "common_mistakes": [
+        {"answer": "0", "error_type": "memory", "message": "0℃ 是标准大气压下水的凝固点，不是沸点。"}
+      ],
+      "likely_error_types": ["memory", "concept"],
+      "follow_ups": [
+        {"question": "气压变了，水的沸点会变吗？", "answer": "会。气压越低，水的沸点越低，比如高山上水不到 100℃ 就沸腾了；气压越高，沸点越高，高压锅就是利用这个原理。"}
+      ],
+      "estimated_minutes": 2,
+      "source_label": "原创示例题"
+    },
+    {
+      "id": "science-boiling-v1",
+      "subject": "science",
+      "grade": 4,
+      "difficulty": 1,
+      "knowledge_points": ["冰的熔点", "物态变化"],
+      "stem": "在标准大气压下，冰的熔点是多少摄氏度？",
+      "answer": "0",
+      "accepted_answers": ["0", "0℃", "0摄氏度"],
+      "answer_kind": "numeric",
+      "hints": [
+        "冰开始熔化成水时的温度叫熔点。",
+        "标准大气压下，冰的熔点和水的凝固点相同。",
+        "这个温度是水结冰的温度，比 100℃ 低得多。"
+      ],
+      "steps": [
+        {"title": "回忆概念", "detail": "晶体熔化时的温度叫熔点，冰是晶体。"},
+        {"title": "对应数值", "detail": "标准大气压下，冰的熔点是 0℃。"},
+        {"title": "检查", "detail": "0℃ 时冰水可以共存；100℃ 是水的沸点。"}
+      ],
+      "common_mistakes": [
+        {"answer": "100", "error_type": "memory", "message": "100℃ 是水的沸点；冰的熔点是 0℃。"}
+      ],
+      "likely_error_types": ["memory", "concept"],
+      "follow_ups": [
+        {"question": "熔点和凝固点有什么关系？", "answer": "同种晶体的熔点和凝固点是相同的。比如冰的熔点是 0℃，水的凝固点也是 0℃。"}
+      ],
+      "estimated_minutes": 2,
+      "origin": "curated_variant",
+      "parent_id": "science-boiling"
+    }
+  ]
+}
