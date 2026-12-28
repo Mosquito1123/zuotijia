@@ -108,7 +108,7 @@ xcodebuild test -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 | 1. 真实 DeepSeek Key 完整 AI 闭环 | ⚠️ **被 Key 阻塞** | 真实 HTTP 端到端闭环已由本地 mock LLM 测试跑通（读题/批改/追问/同类变式）；DeepSeek 测试与安全 Key 文件机制已就绪，但本机无真实 Key，未实际调用 DeepSeek |
 | 2. 磁盘持久化：答题 → 强杀 → 重开 | ✅ **完成** | `testPersistentStoreSurvivesRelaunch`（52.9 秒）与 `testResetAllDataPersistsAcrossRelaunch`（27.1 秒）通过；覆盖档案、作答、错题、计划、报告与重置落盘 |
 | 3. 真机回归：相机、相册 OCR、提醒、分享、导出、错因、删除、重置 | 🟡 **模拟器可测部分完成；相机与真机待完成** | ✅ 相册 OCR（PHPicker 选图 → OCR → 确认 → 本地引导）；✅ 提醒开关/授权弹窗/时间选择器；✅ 周报图片分享面板（显示“做题家 · 学习周报”）；✅ JSON 导出分享面板；✅ 调整错因；✅ 移除错题；✅ 重置并跨重启；✅ 真机渲染图片 OCR 单测。❌ 相机拍题（模拟器无相机）；❌ 本地通知到点实际送达；❌ 真机安装——已检测到连接的 iPhone XR，但使用本机 Personal Team 构建报错：“Your team has no devices from which to generate a provisioning profile”，未擅自使用其他团队/证书 |
-| 4. 重跑 GitHub Actions，iOS job 通过 | 🟡 **流程已调整，待最新推送结果** | 上次运行：Core job 通过，iOS job 因 `macos-latest` arm64 runner 未被分配（0 步、`runner_name` 为空）被取消，不是代码/测试失败。已将工作流改为**单个 `macos-15-intel` job**（Core + 构建 + 单元测试一次完成，避免两次排队），并关闭进行中取消；最新提交的运行结果见 GitHub Actions 或 `gh run list` |
+| 4. 重跑 GitHub Actions，iOS job 通过 | ✅ **完成** | 工作流改为单个 `macos-15-intel` job；提交 `be1fdfd` 的 [run 52217150878](https://github.com/Mosquito1123/zuotijia/actions/runs/52217150878) 全部通过：安装 XcodeGen → 生成工程 → Core 62 测试 → iOS 模拟器构建 → App 单元测试 37 → 完成 checkout（14 分 50 秒）。此前 `macos-latest` arm64 两次取消是 runner 未被分配/并发取消，不是代码失败 |
 | 5. 用 Apple Developer 团队归档、上传 TestFlight，隐私 URL、审核备注、中国区合规 | 🔴 **未完成：需要你的账号与授权** | 未签名 `Release/generic iOS` 构建通过；`docs/PRIVACY.md` 可作为公开隐私政策 URL（GitHub blob 链接）；`docs/RELEASE.md` 已有审核备注、隐私标签建议、元数据草稿与归档/导出命令。未归档上传：本机 Personal Team 无可用设备/描述文件，且无证据表明可用的公司团队或 App Store Connect 访问权限获授权；中国区 ICP、教育 App 备案与生成式 AI 合规需由你或专业顾问确认，不能由代码测试替代 |
 
 ## 5. 构建验证

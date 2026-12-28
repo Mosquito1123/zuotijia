@@ -156,7 +156,7 @@ xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 | 截图 UI 测试 `ScreenshotUITests` | **3 个测试通过**，产出了 README 与 `docs/screenshots/` 中的全部截图 |
 | LLM 端到端 `LiveAITests` | **mock LLM 闭环通过**（真实 URLSession：读题 → 答错 → 批改归因 → 追问 → 同类变式 → 答对完成）；**真实 DeepSeek 用例跳过**：本机没有可用 Key，测试与 `.secrets/deepseek.key` 机制已就绪 |
 | 构建验证 | 模拟器 Debug 构建通过；`Release` / `generic/platform=iOS` 未签名构建 **BUILD SUCCEEDED**；带签名真机构建因 Personal Team 无已登记设备/描述文件未通过 |
-| CI | 工作流改为单个 `macos-15-intel` job 以避免 arm64 runner 排队取消；最新运行状态见 GitHub Actions |
+| CI | 单个 `macos-15-intel` job 全部通过（Core 测试 62、iOS 模拟器构建、App 单元测试 37）：[run 52217150878](https://github.com/Mosquito1123/zuotijia/actions/runs/52217150878) |
 
 更详细的验证记录、TDD 说明与已知缺口见 [`docs/TESTING.md`](docs/TESTING.md)。
 
