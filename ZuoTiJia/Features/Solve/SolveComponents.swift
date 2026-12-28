@@ -1,6 +1,8 @@
 import SwiftUI
 import ZuoTiJiaCore
 
+// MARK: - Question
+
 struct SolveQuestionCard: View {
     let question: Question
     let isVariant: Bool
@@ -9,41 +11,42 @@ struct SolveQuestionCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 SubjectBadge(subject: question.subject)
-                Pill(
-                    text: question.difficultyLabel,
-                    foreground: AppTheme.inkSecondary,
-                    background: AppTheme.canvas,
-                    fontSize: .caption2
-                )
+                Text(question.difficultyLabel)
+                    .font(.app(.caption2, weight: .semibold))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                 if isVariant {
-                    Pill(
-                        text: "同类题",
-                        icon: "arrow.triangle.branch",
-                        foreground: AppTheme.ink,
-                        background: AppTheme.skySoft,
-                        fontSize: .caption2
-                    )
+                    Text("同类题")
+                        .font(.app(.caption2, weight: .semibold))
+                        .foregroundStyle(AppTheme.sky)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(AppTheme.skySoft, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                 }
                 Spacer(minLength: 4)
                 if let point = question.knowledgePoints.first {
                     Text(point)
-                        .font(.app(.caption, weight: .medium))
+                        .font(.app(.caption))
                         .foregroundStyle(AppTheme.inkSecondary)
                         .lineLimit(1)
                 }
             }
             Text(question.stem)
-                .font(.app(.title3, weight: .semibold))
+                .font(.display(.title3, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
         }
-        .surfaceCard(padding: 20, radius: 28)
+        .notebookCard(padding: 18, radius: 16, margin: question.subject.tint)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("solve.questionCard")
     }
 }
+
+// MARK: - Choices
 
 struct ChoiceOptionRow: View {
     let option: QuestionOption
@@ -54,38 +57,44 @@ struct ChoiceOptionRow: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Text(option.id)
-                    .font(.app(.subheadline, weight: .heavy))
-                    .foregroundStyle(isSelected ? AppTheme.onBrand : AppTheme.inkSecondary)
+                    .font(.display(.subheadline, weight: .bold))
+                    .foregroundStyle(isSelected ? AppTheme.onBrand : AppTheme.ink)
                     .frame(width: 32, height: 32)
-                    .background(isSelected ? AppTheme.brandFill : AppTheme.canvas, in: Circle())
-                    .overlay(Circle().strokeBorder(isSelected ? Color.clear : AppTheme.stroke, lineWidth: 1))
+                    .background(isSelected ? AppTheme.brandFill : AppTheme.canvas, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .strokeBorder(isSelected ? Color.clear : AppTheme.strokeStrong, lineWidth: 1)
+                    )
                 Text(option.text)
-                    .font(.app(.body, weight: .medium))
+                    .font(.app(.body, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 18, weight: .semibold))
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 13, weight: .heavy))
                         .foregroundStyle(AppTheme.brand)
                 }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(isSelected ? AppTheme.brandSoft : AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .background(isSelected ? AppTheme.brandSoft : AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(isSelected ? AppTheme.brand : AppTheme.stroke, lineWidth: isSelected ? 1.6 : 1)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(PressableStyle(scale: 0.98))
+        .buttonStyle(PressableStyle(scale: 0.985))
         .accessibilityLabel("选项\(option.id)，\(option.text)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("solve.option.\(option.id)")
     }
 }
+
+// MARK: - Hints
 
 struct HintBubble: View {
     let index: Int
@@ -93,32 +102,31 @@ struct HintBubble: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            ZStack {
-                Circle()
-                    .fill(AppTheme.sunSoft)
-                    .frame(width: 30, height: 30)
-                Image(systemName: "lightbulb.fill")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(AppTheme.sunInk)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text("提示 \(index + 1)")
-                    .font(.app(.caption, weight: .semibold))
-                    .foregroundStyle(AppTheme.inkSecondary)
-                Text(text)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(AppTheme.ink)
-                    .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text("提示 \(index + 1)")
+                .font(.app(.caption, weight: .bold))
+                .foregroundStyle(AppTheme.highlighterInk)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(AppTheme.highlighter, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            Text(text)
+                .font(.app(.subheadline))
+                .foregroundStyle(AppTheme.ink)
+                .lineSpacing(2.5)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(12)
-        .background(AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(AppTheme.highlighterSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(AppTheme.highlighter.opacity(0.55), lineWidth: 1)
+        )
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("solve.hint.\(index)")
     }
 }
+
+// MARK: - Attribution
 
 struct AttributionTypeCard: View {
     let errorType: ErrorType
@@ -129,16 +137,13 @@ struct AttributionTypeCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(errorType.softTint)
-                            .frame(width: 32, height: 32)
-                        Image(systemName: errorType.symbolName)
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(errorType.tint)
-                    }
+                    Image(systemName: errorType.symbolName)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(errorType.tint)
+                        .frame(width: 28, height: 28)
+                        .background(errorType.softTint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                     Spacer(minLength: 4)
-                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: isSelected ? "checkmark.square.fill" : "square")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(isSelected ? AppTheme.brand : AppTheme.strokeStrong)
                 }
@@ -153,20 +158,22 @@ struct AttributionTypeCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
-            .background(isSelected ? AppTheme.brandSoft : AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
+            .background(isSelected ? AppTheme.brandSoft : AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(isSelected ? AppTheme.brand : AppTheme.stroke, lineWidth: isSelected ? 1.6 : 1)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(PressableStyle(scale: 0.97))
+        .buttonStyle(PressableStyle(scale: 0.975))
         .accessibilityLabel("\(errorType.displayName)，\(errorType.summary)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier("attribution.type.\(errorType.rawValue)")
     }
 }
+
+// MARK: - Steps
 
 struct StepTimelineView: View {
     let steps: [SolutionStep]
@@ -176,10 +183,11 @@ struct StepTimelineView: View {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(index + 1)")
-                        .font(.app(.footnote, weight: .heavy))
+                        .font(.display(.footnote, weight: .bold))
+                        .monospacedDigit()
                         .foregroundStyle(AppTheme.brand)
-                        .frame(width: 28, height: 28)
-                        .background(AppTheme.brandSoft, in: Circle())
+                        .frame(width: 26, height: 26)
+                        .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(step.title)
                             .font(.app(.subheadline, weight: .bold))
@@ -187,25 +195,22 @@ struct StepTimelineView: View {
                         Text(step.detail)
                             .font(.app(.subheadline))
                             .foregroundStyle(AppTheme.inkSecondary)
-                            .lineSpacing(2)
+                            .lineSpacing(2.5)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, 13)
                 if index < steps.count - 1 {
-                    Divider()
-                        .overlay(AppTheme.divider)
-                        .padding(.leading, 40)
+                    Hairline().padding(.leading, 38)
                 }
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 6)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.85), lineWidth: 1))
+        .surfaceCard(padding: 16, radius: 16, shadow: false)
     }
 }
+
+// MARK: - Answer review
 
 struct AnswerReviewCard: View {
     let question: Question
@@ -227,62 +232,59 @@ struct AnswerReviewCard: View {
         return wasSkipped ? "已看解析" : "需订正"
     }
 
-    private var badgeIcon: String {
-        if isCorrect { return "checkmark" }
-        return wasSkipped ? "book.fill" : "pencil"
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 SubjectBadge(subject: question.subject)
                 Spacer(minLength: 4)
                 if !referenceAnswer.isEmpty {
-                    Pill(
+                    CorrectionStamp(
                         text: badgeText,
-                        icon: badgeIcon,
-                        foreground: isCorrect ? AppTheme.brand : AppTheme.sunInk,
-                        background: isCorrect ? AppTheme.brandSoft : AppTheme.sunSoft
+                        tint: isCorrect ? AppTheme.success : AppTheme.coral,
+                        background: isCorrect ? AppTheme.successSoft : AppTheme.coralSoft
                     )
                 }
             }
 
             Text(question.stem)
-                .font(.app(.subheadline, weight: .semibold))
+                .font(.display(.body, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
-                .lineSpacing(2)
+                .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
 
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: isCorrect ? "checkmark.circle.fill" : "pencil.circle.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(isCorrect ? AppTheme.brand : AppTheme.sun)
-                    .padding(.top, 1)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("你的答案")
-                        .font(.app(.caption, weight: .semibold))
-                        .foregroundStyle(AppTheme.inkSecondary)
-                    Text(wasSkipped ? "未作答，直接看了思路" : userAnswer)
-                        .font(.app(.body, weight: .semibold))
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            VStack(alignment: .leading, spacing: 3) {
+                Text("你的答案")
+                    .font(.app(.caption, weight: .semibold))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                Text(wasSkipped ? "未作答，直接看了思路" : userAnswer)
+                    .font(.app(.body, weight: .semibold))
+                    .foregroundStyle(isCorrect ? AppTheme.ink : AppTheme.coralInk)
+                    .strikethrough(!isCorrect && !wasSkipped, color: AppTheme.coral.opacity(0.6))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.leading, 12)
+            .overlay(alignment: .leading) {
+                Rectangle().fill(isCorrect ? AppTheme.success : AppTheme.coral).frame(width: 2)
             }
 
             if !referenceAnswer.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 5) {
                     Text("参考答案")
                         .font(.app(.caption, weight: .semibold))
                         .foregroundStyle(AppTheme.inkSecondary)
                     Text(referenceDisplay)
-                        .font(.app(.title3, weight: .heavy))
+                        .font(.display(.title3, weight: .bold))
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(isCorrect ? AppTheme.brandSoft : AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(AppTheme.highlighterSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(AppTheme.highlighter.opacity(0.6), lineWidth: 1)
+                )
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("solve.referenceAnswer")
             }
@@ -296,9 +298,11 @@ struct AnswerReviewCard: View {
                 }
             }
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .notebookCard(padding: 16, radius: 16, margin: question.subject.tint)
     }
 }
+
+// MARK: - Mastery
 
 struct MasteryProgressRow: View {
     let status: MasteryStatus
@@ -309,15 +313,18 @@ struct MasteryProgressRow: View {
             Text("掌握进度")
                 .font(.app(.caption, weight: .semibold))
                 .foregroundStyle(AppTheme.inkSecondary)
-            ProgressDots(filled: min(max(streak, 0), 3), tint: status == .mastered ? AppTheme.brand : AppTheme.sky)
+            ProgressDots(filled: min(max(streak, 0), 3), tint: status == .mastered ? AppTheme.success : AppTheme.brand)
             Spacer(minLength: 4)
             Text(status == .mastered ? "已掌握" : "连续答对 \(min(max(streak, 0), 3)) / 3 次")
                 .font(.app(.caption, weight: .semibold))
                 .foregroundStyle(AppTheme.inkSecondary)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(AppTheme.card, in: Capsule())
-        .overlay(Capsule().strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(AppTheme.stroke, lineWidth: 1)
+        )
     }
 }

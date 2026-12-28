@@ -134,106 +134,63 @@ struct ProfileView: View {
     // MARK: - Header & profile
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .bottom, spacing: 12) {
             Text("我的")
-                .font(.app(.largeTitle, weight: .heavy))
+                .font(.display(.largeTitle, weight: .bold))
                 .foregroundStyle(AppTheme.ink)
             Spacer()
             HStack(spacing: 5) {
-                Image(systemName: "lock.fill")
+                Image(systemName: "lock")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(AppTheme.brand)
                 Text("数据只在本机")
                     .font(.app(.caption, weight: .semibold))
-                    .foregroundStyle(AppTheme.ink)
+                    .foregroundStyle(AppTheme.inkSecondary)
             }
-            .padding(.horizontal, 11)
-            .frame(height: 38)
-            .background(AppTheme.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(AppTheme.stroke, lineWidth: 1))
+            .padding(.bottom, 6)
             .accessibilityElement(children: .combine)
         }
+        .padding(.top, 2)
     }
 
     private var profileCard: some View {
         HStack(alignment: .center, spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(AppTheme.brandSoft)
-                    .frame(width: 64, height: 64)
-                BrandMark(size: 46)
-            }
-            VStack(alignment: .leading, spacing: 7) {
+            BrandMark(size: 54)
+            VStack(alignment: .leading, spacing: 5) {
                 Text(snapshot.displayName)
-                    .font(.app(.title2, weight: .heavy))
+                    .font(.display(.title2, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .accessibilityIdentifier("profile.name")
-                FlowLayout(spacing: 6, lineSpacing: 6) {
-                    Pill(text: "\(snapshot.gradeName) · \(snapshot.stageName)", foreground: AppTheme.ink, background: AppTheme.canvas, fontSize: .caption2)
-                    Pill(text: "每日 \(snapshot.dailyGoalMinutes) 分钟", icon: "clock.fill", foreground: AppTheme.ink, background: AppTheme.canvas, fontSize: .caption2)
-                }
+                Text("\(snapshot.gradeName) · \(snapshot.stageName) · 每日 \(snapshot.dailyGoalMinutes) 分钟")
+                    .font(.app(.footnote, weight: .medium))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text("优先学科：\(snapshot.preferredSubjects.map(\.shortName).joined(separator: "、"))")
                     .font(.app(.caption))
                     .foregroundStyle(AppTheme.inkSecondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
-            Button {
+            IconButton(icon: "pencil", accessibilityLabel: "编辑学习档案", tint: AppTheme.brand, size: 44) {
                 showEditProfile = true
-            } label: {
-                Image(systemName: "pencil")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(AppTheme.brand)
-                    .frame(width: 44, height: 44)
-                    .background(AppTheme.brandSoft, in: Circle())
-                    .contentShape(Circle())
             }
-            .buttonStyle(PressableStyle(scale: 0.92))
-            .accessibilityLabel("编辑学习档案")
             .accessibilityIdentifier("profile.edit")
         }
-        .surfaceCard(padding: 18, radius: 28)
+        .surfaceCard(padding: 16, radius: 16, shadow: false)
     }
 
     private var statsRow: some View {
-        HStack(spacing: 10) {
-            statTile(value: "\(report.streakDays)", unit: "天", label: "连续学习", icon: "flame.fill", tint: AppTheme.sun, soft: AppTheme.sunSoft)
-            statTile(value: "\(app.store.attempts.count)", unit: "题", label: "累计练习", icon: "checkmark.circle.fill", tint: AppTheme.sky, soft: AppTheme.skySoft)
-            statTile(value: "\(masteredCount)", unit: "道", label: "已掌握错题", icon: "checkmark.seal.fill", tint: AppTheme.brand, soft: AppTheme.brandSoft)
+        HStack(spacing: 0) {
+            StatCell(value: "\(report.streakDays)", label: "连续学习", unit: "天")
+            Hairline(vertical: true).frame(height: 34).padding(.horizontal, 10)
+            StatCell(value: "\(app.store.attempts.count)", label: "累计练习", unit: "题")
+            Hairline(vertical: true).frame(height: 34).padding(.horizontal, 10)
+            StatCell(value: "\(masteredCount)", label: "已掌握错题", unit: "道")
         }
-    }
-
-    private func statTile(value: String, unit: String, label: String, icon: String, tint: Color, soft: Color) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(tint)
-                .frame(width: 28, height: 28)
-                .background(soft, in: Circle())
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value)
-                    .font(.system(size: 21, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppTheme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(unit)
-                    .font(.app(.caption2, weight: .semibold))
-                    .foregroundStyle(AppTheme.inkSecondary)
-            }
-            Text(label)
-                .font(.app(.caption, weight: .medium))
-                .foregroundStyle(AppTheme.inkSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(label) \(value) \(unit)")
+        .surfaceCard(padding: 14, radius: 14, shadow: false)
     }
 
     // MARK: - Sections
@@ -251,7 +208,7 @@ struct ProfileView: View {
             NavigationLink {
                 ParentReportView()
             } label: {
-                SettingsRowLabel(icon: "person.2.fill", tint: AppTheme.sky, soft: AppTheme.skySoft, title: "家长周报", subtitle: "一页看懂本周学习情况，方便分享")
+                SettingsRowLabel(icon: "person.2", tint: AppTheme.sky, soft: AppTheme.skySoft, title: "家长周报", subtitle: "一页看懂本周学习情况，方便分享")
             }
             .buttonStyle(PressableStyle(scale: 0.99))
             .accessibilityIdentifier("profile.parentReport")
@@ -288,14 +245,12 @@ struct ProfileView: View {
     }
 
     private var reminderSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("学习提醒")
-                .font(.app(.footnote, weight: .semibold))
-                .foregroundStyle(AppTheme.inkSecondary)
-                .padding(.leading, 4)
+        VStack(alignment: .leading, spacing: 8) {
+            Eyebrow(text: "学习提醒")
+                .padding(.leading, 2)
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    iconTile(icon: "bell.fill", tint: AppTheme.sunInk, soft: AppTheme.sunSoft)
+                    iconTile(icon: "bell", tint: AppTheme.sunInk, soft: AppTheme.sunSoft)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("每日学习提醒")
                             .font(.app(.subheadline, weight: .semibold))
@@ -311,13 +266,13 @@ struct ProfileView: View {
                         .accessibilityLabel("每日学习提醒")
                         .accessibilityIdentifier("profile.reminderToggle")
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 13)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
 
                 if reminderEnabled {
-                    Divider().overlay(AppTheme.divider).padding(.leading, 64)
+                    Hairline().padding(.leading, 60)
                     HStack(spacing: 12) {
-                        Image(systemName: "clock.fill")
+                        Image(systemName: "clock")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(AppTheme.inkSecondary)
                             .frame(width: 36)
@@ -330,12 +285,12 @@ struct ProfileView: View {
                             .environment(\.locale, AppFormat.locale)
                             .accessibilityIdentifier("profile.reminderTime")
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                 }
             }
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
+            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
         }
     }
 
@@ -352,7 +307,7 @@ struct ProfileView: View {
             Button {
                 pendingAction = .loadDemo
             } label: {
-                SettingsRowLabel(icon: "sparkles", tint: AppTheme.sunInk, soft: AppTheme.sunSoft, title: "载入演示数据", subtitle: "生成近 7 天的学习记录，快速体验完整闭环")
+                SettingsRowLabel(icon: "tray.and.arrow.down", tint: AppTheme.sunInk, soft: AppTheme.sunSoft, title: "载入演示数据", subtitle: "生成近 7 天的学习记录，快速体验完整闭环")
             }
             .buttonStyle(PressableStyle(scale: 0.99))
             .accessibilityIdentifier("profile.loadDemo")
@@ -360,7 +315,7 @@ struct ProfileView: View {
             Button {
                 pendingAction = .clearLearning
             } label: {
-                SettingsRowLabel(icon: "trash.fill", tint: AppTheme.coral, soft: AppTheme.coralSoft, title: "清空学习记录", subtitle: "保留档案与设置，删除作答、错题与对话")
+                SettingsRowLabel(icon: "trash", tint: AppTheme.coral, soft: AppTheme.coralSoft, title: "清空学习记录", subtitle: "保留档案与设置，删除作答、错题与对话")
             }
             .buttonStyle(PressableStyle(scale: 0.99))
             .accessibilityIdentifier("profile.clearLearning")
@@ -368,18 +323,32 @@ struct ProfileView: View {
             NavigationLink {
                 PrivacyView()
             } label: {
-                SettingsRowLabel(icon: "lock.shield.fill", tint: AppTheme.sky, soft: AppTheme.skySoft, title: "隐私与数据说明", subtitle: "数据存在哪里、AI 会收到什么、如何删除")
+                SettingsRowLabel(icon: "lock.shield", tint: AppTheme.sky, soft: AppTheme.skySoft, title: "隐私与数据说明", subtitle: "数据存在哪里、AI 会收到什么、如何删除")
             }
             .buttonStyle(PressableStyle(scale: 0.99))
             .accessibilityIdentifier("profile.privacy")
             rowDivider
             NavigationLink {
+                TermsView()
+            } label: {
+                SettingsRowLabel(icon: "doc.text", tint: AppTheme.sky, soft: AppTheme.skySoft, title: "使用条款", subtitle: "服务边界、AI 内容说明与未成年人使用")
+            }
+            .buttonStyle(PressableStyle(scale: 0.99))
+            .accessibilityIdentifier("profile.terms")
+            rowDivider
+            NavigationLink {
                 AboutView()
             } label: {
-                SettingsRowLabel(icon: "info.circle.fill", tint: AppTheme.inkSecondary, soft: AppTheme.canvas, title: "关于做题家", subtitle: "版本、设计理念与致谢")
+                SettingsRowLabel(icon: "info.circle", tint: AppTheme.inkSecondary, soft: AppTheme.canvas, title: "关于做题家", subtitle: "版本、设计理念与致谢")
             }
             .buttonStyle(PressableStyle(scale: 0.99))
             .accessibilityIdentifier("profile.about")
+            rowDivider
+            Link(destination: URL(string: "https://github.com/Mosquito1123/zuotijia/issues")!) {
+                SettingsRowLabel(icon: "envelope", tint: AppTheme.brand, soft: AppTheme.brandSoft, title: "意见与反馈", subtitle: "遇到问题或有建议，欢迎留言；我们不会要求你提供学习数据")
+            }
+            .buttonStyle(PressableStyle(scale: 0.99))
+            .accessibilityIdentifier("profile.feedback")
         }
     }
 
@@ -403,7 +372,7 @@ struct ProfileView: View {
                 .font(.app(.caption, weight: .semibold))
                 .foregroundStyle(AppTheme.inkSecondary)
             Text("把不会的，练成会的。")
-                .font(.app(.caption))
+                .font(.display(.caption, weight: .medium))
                 .foregroundStyle(AppTheme.inkSecondary)
         }
         .frame(maxWidth: .infinity)
@@ -411,33 +380,27 @@ struct ProfileView: View {
     }
 
     private func sectionCard<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(.app(.footnote, weight: .semibold))
-                .foregroundStyle(AppTheme.inkSecondary)
-                .padding(.leading, 4)
+        VStack(alignment: .leading, spacing: 8) {
+            Eyebrow(text: title)
+                .padding(.leading, 2)
             VStack(spacing: 0) {
                 content()
             }
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
-            .shadow(color: AppTheme.shadow.opacity(0.04), radius: 12, x: 0, y: 6)
+            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
         }
     }
 
     private var rowDivider: some View {
-        Divider().overlay(AppTheme.divider).padding(.leading, 64)
+        Hairline().padding(.leading, 58)
     }
 
     private func iconTile(icon: String, tint: Color, soft: Color) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(soft)
-                .frame(width: 36, height: 36)
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(tint)
-        }
+        Image(systemName: icon)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: 34, height: 34)
+            .background(soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     // MARK: - Reminder bindings
@@ -536,14 +499,11 @@ private struct SettingsRowLabel: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(soft)
-                    .frame(width: 36, height: 36)
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(tint)
-            }
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.app(.subheadline, weight: .semibold))
@@ -565,8 +525,8 @@ private struct SettingsRowLabel: View {
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(AppTheme.inkTertiary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 13)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -625,10 +585,10 @@ struct EditProfileSheet: View {
                                 .foregroundStyle(AppTheme.ink)
                                 .focused($nameFocused)
                                 .submitLabel(.done)
-                                .padding(.horizontal, 16)
-                                .frame(height: 52)
-                                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(nameFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: nameFocused ? 1.5 : 1))
+                                .padding(.horizontal, 14)
+                                .frame(height: 50)
+                                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(nameFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: nameFocused ? 1.5 : 1))
                                 .accessibilityIdentifier("edit.name")
                             Text("最多 16 个字，只保存在本机。")
                                 .font(.app(.caption))
@@ -644,11 +604,11 @@ struct EditProfileSheet: View {
                                     } label: {
                                         Text(AppFormat.gradeLabel(value))
                                             .font(.app(.subheadline, weight: .semibold))
-                                            .foregroundStyle(grade == value ? AppTheme.onBrand : AppTheme.ink)
+                                            .foregroundStyle(grade == value ? AppTheme.onInk : AppTheme.ink)
                                             .frame(maxWidth: .infinity)
                                             .frame(height: 44)
-                                            .background(grade == value ? AppTheme.brandFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(grade == value ? Color.clear : AppTheme.stroke, lineWidth: 1))
+                                            .background(grade == value ? AppTheme.inkFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(grade == value ? Color.clear : AppTheme.stroke, lineWidth: 1))
                                     }
                                     .buttonStyle(PressableStyle(scale: 0.96))
                                     .accessibilityAddTraits(grade == value ? .isSelected : [])
@@ -666,11 +626,11 @@ struct EditProfileSheet: View {
                                     } label: {
                                         Text("\(goal) 分钟")
                                             .font(.app(.subheadline, weight: .semibold))
-                                            .foregroundStyle(dailyGoal == goal ? AppTheme.onBrand : AppTheme.ink)
+                                            .foregroundStyle(dailyGoal == goal ? AppTheme.onInk : AppTheme.ink)
                                             .padding(.horizontal, 14)
                                             .frame(height: 44)
-                                            .background(dailyGoal == goal ? AppTheme.brandFill : AppTheme.card, in: Capsule())
-                                            .overlay(Capsule().strokeBorder(dailyGoal == goal ? Color.clear : AppTheme.stroke, lineWidth: 1))
+                                            .background(dailyGoal == goal ? AppTheme.inkFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(dailyGoal == goal ? Color.clear : AppTheme.stroke, lineWidth: 1))
                                     }
                                     .buttonStyle(PressableStyle(scale: 0.96))
                                     .accessibilityAddTraits(dailyGoal == goal ? .isSelected : [])

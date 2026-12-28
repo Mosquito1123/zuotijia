@@ -19,18 +19,18 @@ struct PracticeHubView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                AppBackground(accent: AppTheme.sky)
+                AppBackground()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 26) {
                         header
-                        todayCard
+                        todaySheet
                         reviewRow
                         subjectsSection
                         tipsCard
                     }
                     .padding(.horizontal, AppTheme.horizontalPadding)
-                    .padding(.top, 8)
-                    .padding(.bottom, 32)
+                    .padding(.top, 10)
+                    .padding(.bottom, 36)
                 }
                 .scrollIndicators(.hidden)
             }
@@ -39,29 +39,22 @@ struct PracticeHubView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("练习")
-                    .font(.app(.largeTitle, weight: .heavy))
-                    .foregroundStyle(AppTheme.ink)
-                Text("把不会的，练成会的。")
-                    .font(.app(.subheadline, weight: .medium))
-                    .foregroundStyle(AppTheme.inkSecondary)
-            }
-            Spacer(minLength: 8)
+        PageHeader(title: "练习", subtitle: "把不会的，练成会的。") {
             if report.streakDays > 0 {
                 HStack(spacing: 5) {
                     Image(systemName: "flame.fill")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(AppTheme.sun)
                     Text("连续 \(report.streakDays) 天")
                         .font(.app(.caption, weight: .semibold))
                         .foregroundStyle(AppTheme.ink)
                 }
-                .padding(.horizontal, 11)
-                .frame(height: 38)
-                .background(AppTheme.card, in: Capsule())
-                .overlay(Capsule().strokeBorder(AppTheme.stroke, lineWidth: 1))
+                .padding(.horizontal, 10)
+                .frame(height: 34)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(AppTheme.stroke, lineWidth: 1)
+                )
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("已连续学习 \(report.streakDays) 天")
             }
@@ -72,48 +65,40 @@ struct PracticeHubView: View {
         app.isTodayPlanComplete
     }
 
-    private var todayCard: some View {
+    /// 今日练习单：像一张从练习册上撕下来的任务页。
+    private var todaySheet: some View {
         let currentPlan = plan
         let isComplete = complete
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 6) {
-                        Image(systemName: isComplete ? "checkmark.seal.fill" : "sparkles")
-                            .font(.system(size: 11, weight: .bold))
-                        Text(isComplete ? "今日计划已完成" : "今日练习")
-                            .font(.app(.caption, weight: .semibold))
-                    }
-                    .foregroundStyle(isComplete ? AppTheme.brand : AppTheme.inkSecondary)
+                    Eyebrow(text: isComplete ? "今日计划已完成" : "今日练习", tint: isComplete ? AppTheme.success : AppTheme.brand)
                     Text(isComplete ? "今天练得不错，\n明天继续保持。" : currentPlan.headline)
-                        .font(.app(.title2, weight: .heavy))
+                        .font(.display(.title, weight: .bold))
                         .foregroundStyle(AppTheme.ink)
-                        .lineSpacing(2)
+                        .lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                ZStack {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(currentPlan.focusSubject.softTint)
-                        .frame(width: 54, height: 54)
-                    Image(systemName: currentPlan.focusSubject.symbolName)
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(currentPlan.focusSubject.tint)
-                }
+                Image(systemName: currentPlan.focusSubject.symbolName)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(currentPlan.focusSubject.tint)
+                    .frame(width: 50, height: 50)
+                    .background(currentPlan.focusSubject.softTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
             Text(isComplete ? "可以再练一组新题，或者去错题本复盘已经掌握的题。" : currentPlan.reason)
                 .font(.app(.footnote))
                 .foregroundStyle(AppTheme.inkSecondary)
-                .lineSpacing(2)
+                .lineSpacing(2.5)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 0) {
-                planStat(value: "\(currentPlan.reviewCount)", label: "到期复习")
-                statDivider
-                planStat(value: "\(currentPlan.practiceCount)", label: "巩固练习")
-                statDivider
-                planStat(value: "约 \(max(currentPlan.estimatedMinutes, 1)) 分钟", label: "预计用时")
+                StatCell(value: "\(currentPlan.reviewCount)", label: "到期复习")
+                Hairline(vertical: true).frame(height: 32).padding(.horizontal, 12)
+                StatCell(value: "\(currentPlan.practiceCount)", label: "巩固练习")
+                Hairline(vertical: true).frame(height: 32).padding(.horizontal, 12)
+                StatCell(value: "\(max(currentPlan.estimatedMinutes, 1))", label: "预计用时", unit: "分")
             }
 
             PrimaryButton(isComplete ? "再练一组" : "开始今日练习", icon: isComplete ? "arrow.clockwise" : "play.fill", testID: "practice.startToday") {
@@ -124,28 +109,13 @@ struct PracticeHubView: View {
                 }
             }
         }
-        .surfaceCard(padding: 20, radius: 28, fill: AppTheme.brandSoft)
-    }
-
-    private func planStat(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.app(.subheadline, weight: .bold))
-                .foregroundStyle(AppTheme.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-            Text(label)
-                .font(.app(.caption2, weight: .medium))
-                .foregroundStyle(AppTheme.inkSecondary)
+        .surfaceCard(padding: 20, radius: 18, fill: AppTheme.card, shadow: false)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(AppTheme.brand)
+                .frame(height: 4)
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var statDivider: some View {
-        Rectangle()
-            .fill(AppTheme.strokeStrong)
-            .frame(width: 1, height: 28)
-            .padding(.horizontal, 8)
     }
 
     @ViewBuilder
@@ -155,14 +125,11 @@ struct PracticeHubView: View {
                 app.launchReview()
             } label: {
                 HStack(spacing: 12) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(AppTheme.sunSoft)
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(AppTheme.sunInk)
-                    }
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(AppTheme.sunInk)
+                        .frame(width: 38, height: 38)
+                        .background(AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text("先复习到期错题")
                             .font(.app(.subheadline, weight: .bold))
@@ -182,18 +149,17 @@ struct PracticeHubView: View {
                     }
                     .foregroundStyle(AppTheme.brand)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
-                .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .surfaceCard(padding: 14, radius: 14, shadow: false)
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             .buttonStyle(PressableStyle(scale: 0.985))
             .accessibilityIdentifier("practice.review")
         } else {
-            HStack(spacing: 10) {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(AppTheme.brand)
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "checkmark.circle")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(AppTheme.success)
+                    .padding(.top, 1)
                 Text("今天没有到期错题。复习过的题已经排进下一次计划。")
                     .font(.app(.footnote))
                     .foregroundStyle(AppTheme.inkSecondary)
@@ -201,14 +167,18 @@ struct PracticeHubView: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .background(AppTheme.card.opacity(0.7), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(AppTheme.card.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(AppTheme.divider, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            )
         }
     }
 
     private var subjectsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: "学科专项", subtitle: "全科目录，每个学科都配有原创示例题。")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(Subject.allCases) { subject in
                     Button {
                         app.launchSubjectPractice(subject)
@@ -224,22 +194,18 @@ struct PracticeHubView: View {
 
     private func subjectCard(_ subject: Subject) -> some View {
         let count = app.library.questions(for: subject).count
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill(subject.softTint)
-                        .frame(width: 40, height: 40)
-                    Image(systemName: subject.symbolName)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(subject.tint)
-                }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center) {
+                Image(systemName: subject.symbolName)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(subject.tint)
+                    .frame(width: 34, height: 34)
+                    .background(subject.softTint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Spacer(minLength: 4)
-                Image(systemName: "arrow.up.right")
-                    .font(.system(size: 11, weight: .bold))
+                Text(String(format: "%02d", count))
+                    .font(.display(.footnote, weight: .bold))
+                    .monospacedDigit()
                     .foregroundStyle(AppTheme.inkTertiary)
-                    .frame(width: 26, height: 26)
-                    .background(AppTheme.canvas, in: Circle())
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(subject.displayName)
@@ -254,33 +220,45 @@ struct PracticeHubView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
-        .shadow(color: AppTheme.shadow.opacity(0.05), radius: 10, x: 0, y: 5)
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(AppTheme.stroke, lineWidth: 1)
+        )
+        .overlay(alignment: .topTrailing) {
+            Rectangle()
+                .fill(subject.tint)
+                .frame(width: 28, height: 3)
+                .padding(.top, 0)
+                .padding(.trailing, 14)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var tipsCard: some View {
         HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(AppTheme.brandSoft)
-                    .frame(width: 40, height: 40)
-                Image(systemName: "clock.arrow.circlepath")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(AppTheme.brand)
-            }
-            VStack(alignment: .leading, spacing: 4) {
+            Rectangle()
+                .fill(AppTheme.marginLine)
+                .frame(width: 3)
+            VStack(alignment: .leading, spacing: 5) {
                 Text("怎么练更有效？")
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("先重做到期错题，再练同类题。连续答对 3 次，这道题会被标记为「已掌握」，之后按更长的间隔复习。")
                     .font(.app(.footnote))
                     .foregroundStyle(AppTheme.inkSecondary)
-                    .lineSpacing(2)
+                    .lineSpacing(2.5)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .padding(.vertical, 14)
+        .padding(.trailing, 14)
+        .padding(.leading, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(AppTheme.stroke, lineWidth: 1)
+        )
     }
 }

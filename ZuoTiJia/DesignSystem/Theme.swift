@@ -19,46 +19,61 @@ extension Color {
     }
 }
 
-/// “清新 + 一点高级感”的设计 Token：深松石绿主色、暖白画布、晨光橙点缀。
+/// “现代练习册”设计语言：纸白底、墨蓝黑字、钴蓝主色、朱红批改、荧光笔强调。
+/// 所有颜色都成对提供浅色/深色值；正文组合对比度 ≥ 4.5:1。
 enum AppTheme {
-    static let canvas = Color(light: 0xF4F7F2, dark: 0x0A1513)
-    static let card = Color(light: 0xFFFFFF, dark: 0x13231F)
-    static let cardRaised = Color(light: 0xFFFFFF, dark: 0x1B302B)
-    static let ink = Color(light: 0x142A26, dark: 0xF1F7F4)
-    static let inkSecondary = Color(light: 0x4F645E, dark: 0xA8BCB6)
-    static let inkTertiary = Color(light: 0x5E726C, dark: 0x93A8A2)
+    // MARK: Surfaces & ink
+    static let canvas = Color(light: 0xF5F3ED, dark: 0x11141B)
+    static let card = Color(light: 0xFFFFFF, dark: 0x1B1F29)
+    static let cardRaised = Color(light: 0xFCFBF7, dark: 0x222734)
+    static let ink = Color(light: 0x162033, dark: 0xF1F0EA)
+    static let inkSecondary = Color(light: 0x566074, dark: 0xB3BBC9)
+    static let inkTertiary = Color(light: 0x636D7E, dark: 0x929BAA)
+    static let onInk = Color(light: 0xFFFFFF, dark: 0x101522)
+    static let inkFill = Color(light: 0x162033, dark: 0xF1F0EA)
+    static let stroke = Color(light: 0xDCD8CE, dark: 0x303646)
+    static let strokeStrong = Color(light: 0xC9C4B8, dark: 0x41495C)
+    static let divider = Color(light: 0xE9E5DC, dark: 0x2A303E)
 
-    static let brand = Color(light: 0x0E7C64, dark: 0x55D6B3)
-    /// 小字号品牌色文本：比品牌主色更深/更亮，给足对比度余量。
-    static let brandInk = Color(light: 0x0A5A4A, dark: 0x7FE6CC)
-    static let brandFill = Color(light: 0x0E7C64, dark: 0x59D9B6)
-    static let onBrand = Color(light: 0xFFFFFF, dark: 0x06231C)
-    static let brandSoft = Color(light: 0xE2F3EC, dark: 0x163A31)
-    static let brandSoftStrong = Color(light: 0xCDEBDF, dark: 0x1F4C40)
-    static let brandDeep = Color(light: 0x0A5A4A, dark: 0x0F3A31)
+    // MARK: Brand & signals
+    static let brand = Color(light: 0x2148C8, dark: 0x9BB2FF)
+    static let brandInk = Color(light: 0x1A3AA6, dark: 0xA9BCFF)
+    static let brandFill = Color(light: 0x2148C8, dark: 0x3A5FE0)
+    static let onBrand = Color(white: 1.0)
+    static let brandSoft = Color(light: 0xE9EEFF, dark: 0x1D294A)
+    static let brandSoftStrong = Color(light: 0xD6DFFF, dark: 0x283760)
+    static let brandDeep = Color(light: 0x162033, dark: 0x0D1428)
 
-    static let sky = Color(light: 0x2B6FC4, dark: 0x7AB8FF)
-    static let skySoft = Color(light: 0xE7F1FC, dark: 0x132B45)
-    static let sun = Color(light: 0xE8952B, dark: 0xFFC266)
-    static let sunInk = Color(light: 0x8A4F00, dark: 0xFFD58F)
-    static let sunSoft = Color(light: 0xFFF1DC, dark: 0x3B2B12)
-    static let coral = Color(light: 0xB84A3E, dark: 0xFF9A8D)
-    static let coralInk = Color(light: 0x8C2F25, dark: 0xFFB1A6)
-    static let coralSoft = Color(light: 0xFDECE8, dark: 0x3A1D19)
+    static let sky = Color(light: 0x2C6392, dark: 0x8DC2F0)
+    static let skySoft = Color(light: 0xE8F0F7, dark: 0x1A2A3B)
+    static let sun = Color(light: 0xB47A10, dark: 0xEBC15A)
+    static let sunInk = Color(light: 0x6F4E00, dark: 0xF0CE7A)
+    static let sunSoft = Color(light: 0xFFF3D6, dark: 0x38311F)
+    static let coral = Color(light: 0xC4472E, dark: 0xFF927A)
+    static let coralInk = Color(light: 0x9C3420, dark: 0xFFB09E)
+    static let coralSoft = Color(light: 0xFBECE7, dark: 0x39211C)
+    static let success = Color(light: 0x2E7358, dark: 0x86D3B1)
+    static let successSoft = Color(light: 0xE7F1EC, dark: 0x1B3129)
 
-    static let stroke = Color(light: 0xE3EAE4, dark: 0x263B35)
-    static let strokeStrong = Color(light: 0xD3DED7, dark: 0x334C45)
-    static let divider = Color(light: 0xEDF2EE, dark: 0x22362F)
+    /// 荧光笔黄：用于批注、重点答案、Hero 上的主按钮。
+    static let highlighter = Color(light: 0xF4D45D, dark: 0xE6C257)
+    static let highlighterSoft = Color(light: 0xFFF6D6, dark: 0x373220)
+    static let highlighterInk = Color(light: 0x162033, dark: 0x162033)
 
-    static let heroStart = Color(light: 0x0A4D42, dark: 0x0C382F)
-    static let heroMid = Color(light: 0x0C6052, dark: 0x105043)
-    static let heroEnd = Color(light: 0x0E6A59, dark: 0x156050)
+    // MARK: Heroes (ink-blue study cover)
+    static let heroStart = Color(light: 0x0F1A35, dark: 0x0C1427)
+    static let heroMid = Color(light: 0x172A5C, dark: 0x13224A)
+    static let heroEnd = Color(light: 0x1E3C84, dark: 0x1A3168)
     static let onHero = Color.white
-    static let heroButtonText = Color(light: 0x0A4A3F, dark: 0x0A3028)
-    static let heroButtonFill = Color.white
+    static let heroButtonFill = highlighter
+    static let heroButtonText = highlighterInk
 
-    static let shadow = Color(light: 0x0B2A23, dark: 0x000000)
-    static let scrim = Color(light: 0x0B1F1B, dark: 0x000000)
+    static let shadow = Color(light: 0x101A2E, dark: 0x000000)
+    static let scrim = Color(light: 0x101522, dark: 0x000000)
+
+    /// 纸张上的淡横线与左侧朱红页边线（画在 AppBackground 里）。
+    static let paperRule = Color(light: 0x162033, dark: 0xF1F0EA)
+    static let marginLine = Color(light: 0xC4472E, dark: 0xFF927A)
 
     static let heroGradient = LinearGradient(
         colors: [heroStart, heroMid, heroEnd],
@@ -67,54 +82,61 @@ enum AppTheme {
     )
 
     static let brandGradient = LinearGradient(
-        colors: [brand, Color(light: 0x2DB79A, dark: 0x8CEBD2)],
+        colors: [brandFill, Color(light: 0x4C6FE6, dark: 0x6E8CFF)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
 
     static let horizontalPadding: CGFloat = 20
-    static let cardRadius: CGFloat = 26
+    static let cardRadius: CGFloat = 18
 }
 
 extension Font {
-    static func app(_ style: Font.TextStyle, weight: Font.Weight = .regular, design: Font.Design = .rounded) -> Font {
+    /// 正文与控件：系统无衬线（中文苹方 / 西文 SF），不再使用圆体。
+    static func app(_ style: Font.TextStyle, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
         .system(style, design: design, weight: weight)
     }
 
-    static func appNumber(_ size: CGFloat, relativeTo style: Font.TextStyle = .title, weight: Font.Weight = .heavy) -> Font {
-        .system(size: size, weight: weight, design: .rounded).width(.standard)
+    /// 标题与题目：系统衬线（中文宋体 / 西文 New York），像一本排好版的练习册。
+    static func display(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
+        .system(style, design: .serif, weight: weight)
+    }
+
+    /// 大数字：衬线 + 等宽数字，避免圆体“糖果感”。
+    static func appNumber(_ size: CGFloat, relativeTo style: Font.TextStyle = .title, weight: Font.Weight = .bold) -> Font {
+        .system(size: size, weight: weight, design: .serif).monospacedDigit()
     }
 }
 
 extension Subject {
-    /// 学科主题色：用于图标、图表和浅色底，不直接作为小字正文颜色。
+    /// 学科色收敛为“印刷墨色”：钴蓝、朱红、靛青、青绿、赭石、墨绿、棕、灰蓝、梅红、石板灰。
     var tint: Color {
         switch self {
-        case .math: Color(light: 0x2B6FC4, dark: 0x82B4FF)
-        case .chinese: Color(light: 0xB4542F, dark: 0xFFA588)
-        case .english: Color(light: 0x6A4BC0, dark: 0xBB9CFF)
-        case .physics: Color(light: 0x0E7C64, dark: 0x55D6B3)
-        case .chemistry: Color(light: 0xA55F0A, dark: 0xF3B55B)
-        case .biology: Color(light: 0x4C7A1F, dark: 0x9AD06A)
-        case .history: Color(light: 0x855634, dark: 0xD4A57C)
-        case .geography: Color(light: 0x1B7696, dark: 0x6DC8E8)
-        case .politics: Color(light: 0x9C3F59, dark: 0xEE8BA7)
-        case .science: Color(light: 0x45689F, dark: 0x9DB8EE)
+        case .math: Color(light: 0x2148C8, dark: 0x9BB2FF)
+        case .chinese: Color(light: 0xC4472E, dark: 0xFF927A)
+        case .english: Color(light: 0x4A3FA5, dark: 0xB8ADFF)
+        case .physics: Color(light: 0x0E6E82, dark: 0x7FD3E6)
+        case .chemistry: Color(light: 0x8A5A00, dark: 0xE7BC68)
+        case .biology: Color(light: 0x2E7358, dark: 0x86D3B1)
+        case .history: Color(light: 0x7A4B2A, dark: 0xD7A985)
+        case .geography: Color(light: 0x3A5F86, dark: 0x9FC3E8)
+        case .politics: Color(light: 0x8A3F62, dark: 0xE5A0BE)
+        case .science: Color(light: 0x4A5568, dark: 0xAAB7CC)
         }
     }
 
     var softTint: Color {
         switch self {
-        case .math: Color(light: 0xE7F1FC, dark: 0x132B45)
-        case .chinese: Color(light: 0xFBEDE6, dark: 0x3B2118)
-        case .english: Color(light: 0xEFEAFB, dark: 0x261F45)
-        case .physics: Color(light: 0xE2F3EC, dark: 0x163A31)
-        case .chemistry: Color(light: 0xFCF1DF, dark: 0x3B2B12)
-        case .biology: Color(light: 0xEEF6E4, dark: 0x1E3314)
-        case .history: Color(light: 0xF5EEE7, dark: 0x35271C)
-        case .geography: Color(light: 0xE6F4F8, dark: 0x122F3B)
-        case .politics: Color(light: 0xFAEAF0, dark: 0x3A1C28)
-        case .science: Color(light: 0xEAF0F8, dark: 0x1A2840)
+        case .math: Color(light: 0xE9EEFF, dark: 0x1D294A)
+        case .chinese: Color(light: 0xFBECE7, dark: 0x39211C)
+        case .english: Color(light: 0xEEECFA, dark: 0x272347)
+        case .physics: Color(light: 0xE4F2F5, dark: 0x15313A)
+        case .chemistry: Color(light: 0xF8F0DF, dark: 0x372F1E)
+        case .biology: Color(light: 0xE7F1EC, dark: 0x1B3129)
+        case .history: Color(light: 0xF4EDE7, dark: 0x33261D)
+        case .geography: Color(light: 0xE9F0F7, dark: 0x1B2A3B)
+        case .politics: Color(light: 0xF7EBF0, dark: 0x36202C)
+        case .science: Color(light: 0xECEFF4, dark: 0x252C38)
         }
     }
 }
@@ -122,23 +144,23 @@ extension Subject {
 extension ErrorType {
     var tint: Color {
         switch self {
-        case .concept: Color(light: 0x2B6FC4, dark: 0x82B4FF)
-        case .method: Color(light: 0x6A4BC0, dark: 0xBB9CFF)
-        case .calculation: Color(light: 0xB56A0A, dark: 0xF3B55B)
-        case .reading: Color(light: 0x0B7C74, dark: 0x62D9CF)
-        case .steps: Color(light: 0x4A6FA5, dark: 0x9DB8EE)
-        case .memory: Color(light: 0xB84A70, dark: 0xF08FB0)
+        case .concept: Color(light: 0x2148C8, dark: 0x9BB2FF)
+        case .method: Color(light: 0x5B3FB0, dark: 0xC0AEFF)
+        case .calculation: Color(light: 0x9A6200, dark: 0xE7BC68)
+        case .reading: Color(light: 0x0E6E82, dark: 0x7FD3E6)
+        case .steps: Color(light: 0x3A5F86, dark: 0x9FC3E8)
+        case .memory: Color(light: 0xB03E63, dark: 0xF0A0BC)
         }
     }
 
     var softTint: Color {
         switch self {
-        case .concept: Color(light: 0xE7F1FC, dark: 0x132B45)
-        case .method: Color(light: 0xEFEAFB, dark: 0x261F45)
-        case .calculation: Color(light: 0xFCF1DF, dark: 0x3B2B12)
-        case .reading: Color(light: 0xE1F4F2, dark: 0x123532)
-        case .steps: Color(light: 0xEAF0F8, dark: 0x1A2840)
-        case .memory: Color(light: 0xFBEAF0, dark: 0x3A1C2B)
+        case .concept: Color(light: 0xE9EEFF, dark: 0x1D294A)
+        case .method: Color(light: 0xEFECFA, dark: 0x282247)
+        case .calculation: Color(light: 0xFFF3D6, dark: 0x38311F)
+        case .reading: Color(light: 0xE4F2F5, dark: 0x15313A)
+        case .steps: Color(light: 0xE9F0F7, dark: 0x1B2A3B)
+        case .memory: Color(light: 0xFBEBF1, dark: 0x38202C)
         }
     }
 }

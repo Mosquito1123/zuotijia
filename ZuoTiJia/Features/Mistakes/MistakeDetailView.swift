@@ -71,7 +71,7 @@ struct MistakeDetailView: View {
                     text: lastOutcome.isCorrect
                         ? "这次重做答对了，复习计划已经更新。"
                         : "这次又卡住了，别急，再对照解析把关键一步想清楚。",
-                    icon: lastOutcome.isCorrect ? "checkmark.seal.fill" : "lightbulb.fill",
+                    icon: lastOutcome.isCorrect ? "checkmark.seal" : "lightbulb",
                     tone: lastOutcome.isCorrect ? .positive : .warm
                 )
                 .padding(.horizontal, AppTheme.horizontalPadding)
@@ -98,10 +98,10 @@ struct MistakeDetailView: View {
                     attemptsCard(app.store.attempts(for: entity.id))
 
                     Text("错题不是失败记录，是下一次复习的地图。")
-                        .font(.app(.footnote, weight: .medium))
+                        .font(.display(.footnote, weight: .medium))
                         .foregroundStyle(AppTheme.inkSecondary)
                         .frame(maxWidth: .infinity)
-                        .padding(.top, 4)
+                        .padding(.top, 6)
                 }
                 .padding(.horizontal, AppTheme.horizontalPadding)
                 .padding(.top, 4)
@@ -148,9 +148,7 @@ struct MistakeDetailView: View {
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 44, height: 44)
-                .background(AppTheme.card, in: Circle())
-                .overlay(Circle().strokeBorder(AppTheme.stroke, lineWidth: 1))
-                .contentShape(Circle())
+                .contentShape(Rectangle())
         }
         .accessibilityLabel("更多操作")
         .accessibilityIdentifier("mistake.menu")
@@ -167,20 +165,20 @@ struct MistakeDetailView: View {
         case .learning:
             tint = AppTheme.sunInk
             soft = AppTheme.sunSoft
-            icon = "lightbulb.fill"
+            icon = "lightbulb"
             headline = "待巩固"
             detail = "先弄懂错因，明天重做一次。"
         case .reviewing:
-            tint = AppTheme.sky
-            soft = AppTheme.skySoft
+            tint = AppTheme.brand
+            soft = AppTheme.brandSoft
             icon = "arrow.triangle.2.circlepath"
             headline = "复习中"
             let streak = min(max(entity.correctStreak, 0), 3)
             detail = "已经答对 \(streak) 次，再答对 \(max(0, 3 - streak)) 次就掌握。"
         case .mastered:
-            tint = AppTheme.brand
-            soft = AppTheme.brandSoft
-            icon = "checkmark.seal.fill"
+            tint = AppTheme.success
+            soft = AppTheme.successSoft
+            icon = "checkmark.seal"
             headline = "已掌握"
             detail = "连续答对 3 次，之后按更长间隔巩固。"
         }
@@ -204,7 +202,7 @@ struct MistakeDetailView: View {
                         .font(.app(.caption, weight: .semibold))
                         .foregroundStyle(AppTheme.inkSecondary)
                     Text(headline)
-                        .font(.app(.title2, weight: .heavy))
+                        .font(.display(.title2, weight: .bold))
                         .foregroundStyle(AppTheme.ink)
                         .accessibilityIdentifier("mistake.statusHeadline")
                     Text(detail)
@@ -214,15 +212,13 @@ struct MistakeDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                ZStack {
-                    Circle()
-                        .fill(Color.white.opacity(0.55))
-                        .frame(width: 58, height: 58)
-                    Image(systemName: icon)
-                        .font(.system(size: 23, weight: .semibold))
-                        .foregroundStyle(tint)
-                }
+                Image(systemName: icon)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 46, height: 46)
+                    .background(soft, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             }
+            Hairline()
             HStack(spacing: 8) {
                 ProgressDots(filled: streak, tint: tint)
                 Text("掌握进度 \(streak) / 3")
@@ -230,7 +226,7 @@ struct MistakeDetailView: View {
                     .foregroundStyle(AppTheme.inkSecondary)
                 Spacer(minLength: 4)
                 HStack(spacing: 4) {
-                    Image(systemName: due ? "clock.fill" : "calendar")
+                    Image(systemName: due ? "clock" : "calendar")
                         .font(.system(size: 11, weight: .semibold))
                     Text(reviewText)
                         .font(.app(.footnote, weight: .semibold))
@@ -240,7 +236,11 @@ struct MistakeDetailView: View {
                 .foregroundStyle(AppTheme.ink)
             }
         }
-        .surfaceCard(padding: 18, radius: 26, fill: soft)
+        .surfaceCard(padding: 18, radius: 16, fill: soft.opacity(0.75), shadow: false)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(tint.opacity(0.22), lineWidth: 1)
+        )
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("mistake.statusCard")
     }
@@ -249,20 +249,30 @@ struct MistakeDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 SubjectBadge(subject: question.subject)
-                Pill(text: question.difficultyLabel, foreground: AppTheme.inkSecondary, background: AppTheme.canvas, fontSize: .caption2)
+                Text(question.difficultyLabel)
+                    .font(.app(.caption2, weight: .semibold))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                 if question.isAIGenerated {
-                    Pill(text: "AI 内容", icon: "sparkles", foreground: AppTheme.ink, background: AppTheme.skySoft, fontSize: .caption2)
+                    Text("AI 内容")
+                        .font(.app(.caption2, weight: .semibold))
+                        .foregroundStyle(AppTheme.sky)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(AppTheme.skySoft, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                 }
                 Spacer(minLength: 4)
                 if let firstPoint = question.knowledgePoints.first {
                     Text(firstPoint)
-                        .font(.app(.caption, weight: .medium))
+                        .font(.app(.caption))
                         .foregroundStyle(AppTheme.inkSecondary)
                         .lineLimit(1)
                 }
             }
             Text(question.stem)
-                .font(.app(.body, weight: .semibold))
+                .font(.display(.body, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -285,17 +295,17 @@ struct MistakeDetailView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .notebookCard(padding: 16, radius: 16, margin: question.subject.tint)
     }
 
     private func causeCard(_ entity: ProgressEntity) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Text("我的错因")
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Spacer(minLength: 4)
                 if let errorType = entity.errorType {
@@ -308,7 +318,7 @@ struct MistakeDetailView: View {
                 Text(errorType.suggestion)
                     .font(.app(.footnote))
                     .foregroundStyle(AppTheme.inkSecondary)
-                    .lineSpacing(2)
+                    .lineSpacing(2.5)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !entity.errorNote.isEmpty {
@@ -317,9 +327,10 @@ struct MistakeDetailView: View {
                     .foregroundStyle(AppTheme.ink)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.leading, 12)
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(AppTheme.highlighter).frame(width: 3)
+                    }
             }
             Button {
                 showEditCause = true
@@ -329,6 +340,8 @@ struct MistakeDetailView: View {
                         .font(.system(size: 11, weight: .bold))
                     Text("调整错因")
                         .font(.app(.footnote, weight: .semibold))
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 9, weight: .bold))
                 }
                 .foregroundStyle(AppTheme.brand)
                 .frame(minHeight: 44)
@@ -337,28 +350,28 @@ struct MistakeDetailView: View {
             .buttonStyle(PressableStyle(scale: 0.96))
             .accessibilityIdentifier("mistake.editCause")
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .surfaceCard(padding: 16, radius: 16, shadow: false)
     }
 
     private func knowledgeCard(_ points: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("相关知识点")
                 .font(.app(.subheadline, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
             FlowLayout(spacing: 8, lineSpacing: 8) {
                 ForEach(points, id: \.self) { point in
-                    Pill(text: point, icon: "tag.fill", foreground: AppTheme.ink, background: AppTheme.canvas)
+                    Pill(text: point, icon: "tag", foreground: AppTheme.ink, background: AppTheme.canvas)
                 }
             }
         }
-        .surfaceCard(padding: 16, radius: 22)
+        .surfaceCard(padding: 16, radius: 16, shadow: false)
     }
 
     private func attemptsCard(_ attempts: [AttemptEntity]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("作答记录")
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
                 Text("共 \(attempts.count) 次")
@@ -374,7 +387,7 @@ struct MistakeDetailView: View {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, attempt in
                     attemptRow(attempt)
                     if index < shown.count - 1 {
-                        Divider().overlay(AppTheme.divider)
+                        Hairline()
                     }
                 }
                 if attempts.count > shown.count {
@@ -384,7 +397,7 @@ struct MistakeDetailView: View {
                 }
             }
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .surfaceCard(padding: 16, radius: 16, shadow: false)
     }
 
     private func attemptRow(_ attempt: AttemptEntity) -> some View {
@@ -399,11 +412,12 @@ struct MistakeDetailView: View {
             title = "答错了"
         }
         let source = AttemptSource(rawValue: attempt.sourceRaw) ?? .tutor
-        return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: attempt.isCorrect ? "checkmark.circle.fill" : (attempt.skipped ? "book.circle.fill" : "pencil.circle.fill"))
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(attempt.isCorrect ? AppTheme.brand : AppTheme.sun)
-                .padding(.top, 1)
+        return HStack(alignment: .top, spacing: 8) {
+            Image(systemName: attempt.isCorrect ? "checkmark" : (attempt.skipped ? "book" : "pencil"))
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(attempt.isCorrect ? AppTheme.success : AppTheme.coral)
+                .frame(width: 24, height: 24)
+                .background((attempt.isCorrect ? AppTheme.successSoft : AppTheme.coralSoft), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.app(.subheadline, weight: .semibold))
@@ -439,7 +453,7 @@ struct MistakeDetailView: View {
                 actionTitle: "返回错题本",
                 action: { dismiss() }
             )
-            .surfaceCard(padding: 8, radius: 26)
+            .surfaceCard(padding: 8, radius: 16, shadow: false)
             .padding(.horizontal, AppTheme.horizontalPadding)
             Spacer(minLength: 0)
         }
@@ -482,6 +496,7 @@ private struct EditCauseSheet: View {
     let onSave: (ErrorType, String) -> Void
     @State private var errorType: ErrorType
     @State private var note: String
+    @FocusState private var noteFocused: Bool
 
     init(initialErrorType: ErrorType, initialNote: String, onSave: @escaping (ErrorType, String) -> Void) {
         self.onSave = onSave
@@ -503,7 +518,7 @@ private struct EditCauseSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("这次主要卡在哪里？")
-                            .font(.app(.title3, weight: .bold))
+                            .font(.display(.title3, weight: .bold))
                             .foregroundStyle(AppTheme.ink)
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                             ForEach(ErrorType.allCases) { type in
@@ -522,10 +537,14 @@ private struct EditCauseSheet: View {
                             TextField("记下自己当时的想法，复习时更有用", text: $note)
                                 .font(.app(.subheadline))
                                 .foregroundStyle(AppTheme.ink)
-                                .padding(.horizontal, 16)
+                                .focused($noteFocused)
+                                .padding(.horizontal, 14)
                                 .frame(height: 50)
-                                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
+                                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(noteFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: noteFocused ? 1.5 : 1)
+                                )
                                 .accessibilityIdentifier("cause.note")
                         }
                         PrimaryButton("保存修改", icon: "checkmark", testID: "cause.save") {

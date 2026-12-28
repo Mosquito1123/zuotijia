@@ -56,7 +56,7 @@ xcodebuild build-for-testing -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 | `testDemoHomeReportAndParentReport` | 演示数据 → 报告 70% → 家长周报 70% → 返回 | 通过 |
 | `testHomeworkSampleGradesAndCollectsMistakes` | 示例作业 → “答对 1 / 3 题” → 错题本 2 道 → 详情待巩固 | 通过 |
 | `testTutorEntryManualInputFallsBackToLocalGuide` | 手动输入 → 无 AI 时进入本地引导 | 通过 |
-| `testSubjectPracticeSessionShowsSummary` | 生物专项 2 题全对 → “全部答对，漂亮！” → 返回练习中心 | 通过 |
+| `testSubjectPracticeSessionShowsSummary` | 生物专项 2 题全对 → “全部答对” → 返回练习中心 | 通过 |
 | `testPersistentStoreSurvivesRelaunch`（新增） | 磁盘库答题答错 → **强杀 App** → 重启 → 仍直接进首页，错题 1 道、详情“待巩固”、报告 0% 且 1 次作答、计划仍可计算 | 通过 |
 | `testEditCauseAndRemoveMistake`（新增） | 演示数据 → 错题详情调整错因为“计算失误”并展示 → 菜单移除 → 确认 → 错题数 7→6 | 通过 |
 | `testReminderToggleRequestsPermissionAndShowsTimePicker`（新增） | 我的 → 打开提醒 → 处理系统通知授权弹窗 → 显示时间选择器 → 关闭后隐藏 | 通过 |
@@ -74,7 +74,11 @@ xcodebuild build-for-testing -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 
 ### 3.2 截图测试 `ScreenshotUITests`（3 个，全部通过）
 
-`testStudyFlowScreenshots`、`testReportProfileAndHomeworkScreenshots`、`testOnboardingScreenshots` 产出 `docs/screenshots/` 的全部 23 张截图；图片由 `.xcresult` 导出后用 `sips -Z 1400` 压缩。
+`testStudyFlowScreenshots`、`testReportProfileAndHomeworkScreenshots`、`testOnboardingScreenshots` 产出 `docs/screenshots/` 的全部 23 张截图（`practice.png` 与 `tutor.png` 由 `-open-tab practice/tutor` 启动后 `simctl io screenshot` 补充）；图片由 `.xcresult` 导出后压缩归档。
+
+> 2026-12-28 UI/UX 整改后：上述 3 个截图测试已重新通过（`TEST SUCCEEDED`），23 张截图全部更新为「现代练习册」设计语言；应用图标、启动背景与强调色同步更新；新增 App 内「使用条款」与「意见反馈」入口（`docs/TERMS.md`）。
+>
+> 同轮完整回归（scheme `ZuoTiJia`）：`ZuoTiJiaTests` 37/37 通过；`LiveAITests` 中 mock 全链路通过、真实 DeepSeek 跳过；`ScreenshotUITests` 3/3 通过；`ZuoTiJiaUITests` 13/13 通过。引导页无障碍审计曾因标题使用系统衬线字体报对比度失败，改为无衬线重字重 + 荧光笔高亮后通过。`ZuoTiJia-Unit` 再次验证 37/37 通过。
 
 ### 3.3 LLM 端到端测试 `LiveAITests`
 

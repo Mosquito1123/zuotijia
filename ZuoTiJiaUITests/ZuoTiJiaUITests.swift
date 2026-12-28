@@ -166,7 +166,7 @@ final class ZuoTiJiaUITests: XCTestCase {
 
         let summaryTitle = app.staticTexts["practice.summaryTitle"].firstMatch
         XCTAssertTrue(summaryTitle.waitForExistence(timeout: 8), "完成整组练习后应出现总结页")
-        XCTAssertEqual(summaryTitle.label, "全部答对，漂亮！")
+        XCTAssertEqual(summaryTitle.label, "全部答对")
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "practice.summaryMessage").firstMatch.exists)
 
         tap(id: "practice.finish", app: app, maxSwipes: 4)

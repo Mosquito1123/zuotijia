@@ -25,7 +25,7 @@ struct OnboardingView: View {
                     }
                     .id(step)
                     .padding(.horizontal, AppTheme.horizontalPadding)
-                    .padding(.top, 6)
+                    .padding(.top, 8)
                     .padding(.bottom, 28)
                     .transition(.asymmetric(
                         insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -42,102 +42,177 @@ struct OnboardingView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Button {
+            IconButton(icon: "chevron.left", accessibilityLabel: "上一步", tint: AppTheme.ink, size: 44) {
                 goBack()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 44, height: 44)
-                    .background(AppTheme.card, in: Circle())
-                    .overlay(Circle().strokeBorder(AppTheme.stroke, lineWidth: 1))
-                    .contentShape(Circle())
             }
-            .buttonStyle(PressableStyle(scale: 0.92))
             .opacity(step > 0 ? 1 : 0)
             .disabled(step == 0)
             .accessibilityHidden(step == 0)
-            .accessibilityLabel("上一步")
             .accessibilityIdentifier("onboarding.back")
 
             HStack(spacing: 8) {
-                BrandMark(size: 30)
+                BrandMark(size: 28)
                 Text("做题家")
-                    .font(.app(.headline, weight: .heavy))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("做题家，第 \(step + 1) 步，共 3 步")
             Spacer()
-            HStack(spacing: 5) {
+            HStack(spacing: 4) {
                 ForEach(0..<3, id: \.self) { index in
-                    Capsule()
-                        .fill(index == step ? AppTheme.brand : AppTheme.strokeStrong)
-                        .frame(width: index == step ? 22 : 8, height: 6)
+                    Rectangle()
+                        .fill(index <= step ? AppTheme.ink : AppTheme.strokeStrong.opacity(0.6))
+                        .frame(width: 18, height: 3)
                 }
             }
             .animation(.snappy(duration: 0.3), value: step)
             .accessibilityHidden(true)
         }
         .padding(.horizontal, AppTheme.horizontalPadding)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
     }
 
     // MARK: - Steps
 
     private var welcomeStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            WelcomeIllustration()
+        VStack(alignment: .leading, spacing: 22) {
+            coverCard
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 12) {
-                Text("不只是答案，\n是下一次\(Text("自己做对").foregroundStyle(AppTheme.brand))。")
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text(highlightedText("不只是答案，\n是下一次自己做对。", highlights: ["自己做对"]))
                     .font(.app(.largeTitle, weight: .heavy))
                     .foregroundStyle(AppTheme.ink)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("onboarding.title")
-                Text("做题家是你的 AI 作业教练：先给一点提示，再一步步讲懂；做错的题自动收好，过几天再陪你复习。")
+                Text("做题家是你的作业教练：先给一点提示，再一步步讲懂；做错的题自动收好，过几天再陪你复习。")
                     .font(.app(.body))
                     .foregroundStyle(AppTheme.inkSecondary)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            FlowLayout(spacing: 8, lineSpacing: 8) {
-                Pill(text: "启发式讲解", icon: "lightbulb.fill")
-                Pill(text: "错因归因", icon: "scope")
-                Pill(text: "间隔复习", icon: "clock.arrow.circlepath")
+
+            VStack(spacing: 0) {
+                featureRow(number: "01", title: "启发式讲解", detail: "先给提示，自己想出来的才算会", icon: "lightbulb")
+                Hairline()
+                featureRow(number: "02", title: "错因归因", detail: "不只说错了，还帮你看清卡在哪", icon: "scope")
+                Hairline()
+                featureRow(number: "03", title: "间隔复习", detail: "按 1、3、7、14、30 天自动安排重做", icon: "clock.arrow.circlepath")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Label("无需注册 · 学习数据只存在本机", systemImage: "lock.fill")
+            .surfaceCard(padding: 4, radius: 16, shadow: false)
+
+            Label("无需注册 · 学习数据只存在本机", systemImage: "lock")
                 .font(.app(.footnote))
                 .foregroundStyle(AppTheme.inkSecondary)
-                .padding(.top, 2)
         }
     }
 
+    private func featureRow(number: String, title: String, detail: String, icon: String) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(number)
+                .font(.display(.caption, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(AppTheme.inkTertiary)
+                .frame(width: 22, alignment: .leading)
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(AppTheme.brand)
+                .frame(width: 30, height: 30)
+                .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.app(.subheadline, weight: .semibold))
+                    .foregroundStyle(AppTheme.ink)
+                Text(detail)
+                    .font(.app(.caption))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+    }
+
+    /// 封面：像一本摊开的练习册，而不是通用的渐变营销卡片。
+    private var coverCard: some View {
+        ZStack(alignment: .topLeading) {
+            AppTheme.heroGradient
+            SquareGrid(spacing: 22, color: Color.white.opacity(0.06))
+            HeroContours()
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("作业教练 · 先思考再讲解")
+                        .font(.app(.caption, weight: .semibold))
+                        .tracking(0.8)
+                        .foregroundStyle(.white.opacity(0.88))
+                    Spacer()
+                    Text("1/2 + 1/3 = ?")
+                        .font(.display(.caption, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.72))
+                }
+                Spacer(minLength: 20)
+                Text("把不会的，\n练成会的。")
+                    .font(.display(.title, weight: .bold))
+                    .foregroundStyle(.white)
+                    .lineSpacing(4)
+                Rectangle()
+                    .fill(AppTheme.highlighter)
+                    .frame(width: 64, height: 5)
+                    .padding(.top, 12)
+                Spacer(minLength: 20)
+                HStack(spacing: 8) {
+                    Text("今日小目标")
+                        .font(.app(.caption2, weight: .semibold))
+                        .foregroundStyle(AppTheme.highlighterInk)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(AppTheme.highlighter, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    Text("弄懂一类题，而不是刷完一页题")
+                        .font(.app(.caption))
+                        .foregroundStyle(.white.opacity(0.84))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .padding(20)
+        }
+        .frame(height: 270)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+        )
+        .shadow(color: AppTheme.shadow.opacity(0.18), radius: 14, x: 0, y: 8)
+    }
+
     private var profileStep: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 26) {
             VStack(alignment: .leading, spacing: 8) {
+                Eyebrow(text: "第 2 步 · 学习档案")
                 Text("先认识一下你")
-                    .font(.app(.largeTitle, weight: .heavy))
+                    .font(.display(.largeTitle, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("用来匹配题目难度和每日计划，之后可以随时在「我的」里修改。")
                     .font(.app(.body))
                     .foregroundStyle(AppTheme.inkSecondary)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 SectionHeader(title: "你现在几年级？", subtitle: "小学 1–6 · 初中 7–9 · 高中 10–12")
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 10) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                     ForEach(1...12, id: \.self) { value in
                         gradeButton(value)
                     }
                 }
             }
 
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 SectionHeader(title: "每天想学多久？", subtitle: "短一点也没关系，持续比时长更重要。")
                 HStack(spacing: 8) {
                     ForEach(goals, id: \.self) { goal in
@@ -151,12 +226,14 @@ struct OnboardingView: View {
     private var subjectsStep: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 8) {
+                Eyebrow(text: "第 3 步 · 学习内容")
                 Text("想先练哪些学科？")
-                    .font(.app(.largeTitle, weight: .heavy))
+                    .font(.display(.largeTitle, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
-                Text("可以多选。内置题库覆盖全科示例，数学题量最多；连接 AI 老师后，任意学科的题目都能问。")
+                Text("可以多选。内置题库覆盖全科示例；连接 AI 老师后，任意学科的题目都能问。")
                     .font(.app(.body))
                     .foregroundStyle(AppTheme.inkSecondary)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -185,22 +262,19 @@ struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(AppTheme.brandFill)
-                            .frame(width: 42, height: 42)
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(AppTheme.onBrand)
-                    }
+                    Image(systemName: "key")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(AppTheme.brand)
+                        .frame(width: 34, height: 34)
+                        .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                     VStack(alignment: .leading, spacing: 5) {
                         Text("AI 老师，可选但很强")
-                            .font(.app(.headline, weight: .bold))
+                            .font(.display(.headline, weight: .bold))
                             .foregroundStyle(AppTheme.ink)
                         Text("现在就可以离线使用内置题库和思考引导。之后在「我的 → AI 老师」里连接 DeepSeek 或自己的代理，就能讲解任意题目、自由追问、生成同类题。")
                             .font(.app(.footnote))
                             .foregroundStyle(AppTheme.inkSecondary)
-                            .lineSpacing(2)
+                            .lineSpacing(2.5)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -210,9 +284,9 @@ struct OnboardingView: View {
                     Pill(text: "自定义代理", icon: "link")
                 }
             }
-            .surfaceCard(padding: 18, fill: AppTheme.card)
+            .surfaceCard(padding: 16, radius: 16, shadow: false)
 
-            Label("API Key 只保存在本机钥匙串，不会写进代码或上传到我们的服务器。", systemImage: "key.fill")
+            Label("API Key 只保存在本机钥匙串，不会写进代码或上传到我们的服务器。", systemImage: "lock")
                 .font(.app(.footnote))
                 .foregroundStyle(AppTheme.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -228,12 +302,12 @@ struct OnboardingView: View {
         } label: {
             Text(AppFormat.gradeLabel(value))
                 .font(.app(.subheadline, weight: .semibold))
-                .foregroundStyle(selected ? AppTheme.onBrand : AppTheme.ink)
+                .foregroundStyle(selected ? AppTheme.onInk : AppTheme.ink)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .background(selected ? AppTheme.brandFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .frame(height: 46)
+                .background(selected ? AppTheme.inkFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(selected ? Color.clear : AppTheme.stroke, lineWidth: 1)
                 )
         }
@@ -249,16 +323,16 @@ struct OnboardingView: View {
         } label: {
             VStack(spacing: 1) {
                 Text("\(value)")
-                    .font(.app(.title3, weight: .heavy))
+                    .font(.display(.title3, weight: .bold))
                 Text("分钟")
                     .font(.app(.caption2, weight: .medium))
             }
-            .foregroundStyle(selected ? AppTheme.onBrand : AppTheme.ink)
+            .foregroundStyle(selected ? AppTheme.onInk : AppTheme.ink)
             .frame(maxWidth: .infinity)
-            .frame(height: 64)
-            .background(selected ? AppTheme.brandFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .frame(height: 62)
+            .background(selected ? AppTheme.inkFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(selected ? Color.clear : AppTheme.stroke, lineWidth: 1)
             )
         }
@@ -278,9 +352,12 @@ struct OnboardingView: View {
                 .font(.app(.footnote, weight: .semibold))
                 .foregroundStyle(AppTheme.brand)
                 .padding(.horizontal, 14)
-                .frame(height: 44)
-                .background(AppTheme.brandSoft, in: Capsule())
-                .contentShape(Capsule())
+                .frame(height: 40)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(AppTheme.brand.opacity(0.35), lineWidth: 1)
+                )
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle(scale: 0.95))
         .accessibilityIdentifier(testID)
@@ -357,96 +434,5 @@ struct OnboardingView: View {
             dailyGoalMinutes: dailyGoal,
             preferredSubjects: subjects.isEmpty ? Subject.defaultSelection : subjects
         )
-    }
-}
-
-// MARK: - Welcome illustration
-
-private struct WelcomeIllustration: View {
-    var body: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            ZStack {
-                RoundedRectangle(cornerRadius: 34, style: .continuous)
-                    .fill(AppTheme.heroGradient)
-                HeroContours()
-
-                // 小目标
-                HStack(spacing: 6) {
-                    Image(systemName: "target")
-                    Text("今日小目标 · 弄懂一类题")
-                }
-                .font(.app(.caption, weight: .semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Color.black.opacity(0.18), in: Capsule())
-                .position(x: 126, y: 38)
-
-                // 题目卡
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("先想一想")
-                        .font(.app(.caption, weight: .semibold))
-                        .foregroundStyle(AppTheme.brandInk)
-                    Text("1/2 + 1/3 = ?")
-                        .font(.app(.title, weight: .heavy))
-                        .foregroundStyle(AppTheme.ink)
-                        .minimumScaleFactor(0.7)
-                        .lineLimit(1)
-                    Text("分母不同，能直接相加吗？")
-                        .font(.app(.caption))
-                        .foregroundStyle(AppTheme.inkSecondary)
-                        .lineLimit(1)
-                }
-                .padding(16)
-                .frame(width: 220, alignment: .leading)
-                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .shadow(color: AppTheme.shadow.opacity(0.18), radius: 16, x: 0, y: 10)
-                .position(x: width - 128, y: 112)
-
-                // 提示气泡
-                HStack(spacing: 10) {
-                    ZStack {
-                        Circle()
-                            .fill(AppTheme.sunSoft)
-                            .frame(width: 34, height: 34)
-                        Image(systemName: "lightbulb.fill")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(AppTheme.sunInk)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("提示 1")
-                            .font(.app(.caption2, weight: .semibold))
-                            .foregroundStyle(AppTheme.inkSecondary)
-                        Text("先通分，再只把分子相加")
-                            .font(.app(.footnote, weight: .semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(12)
-                .frame(width: 236)
-                .background(Color.white.opacity(0.96), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .shadow(color: AppTheme.shadow.opacity(0.18), radius: 14, x: 0, y: 8)
-                .position(x: 132, y: 222)
-
-                // 答案徽章
-                HStack(spacing: 6) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color(light: 0x2DB79A, dark: 0x8CEBD2))
-                    Text("5/6")
-                        .font(.app(.headline, weight: .heavy))
-                }
-                .foregroundStyle(AppTheme.ink)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(AppTheme.card, in: Capsule())
-                .shadow(color: AppTheme.shadow.opacity(0.14), radius: 10, x: 0, y: 5)
-                .position(x: width - 60, y: 236)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-        }
-        .frame(height: 286)
     }
 }

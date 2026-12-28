@@ -87,7 +87,7 @@ struct TutorFlowView: View {
             question: question,
             source: .tutor,
             isReview: app.store.progress(for: question.id) != nil,
-            modeTitle: "AI 答疑",
+            modeTitle: "答疑",
             allowsVariant: true,
             finishTitle: "完成"
         )
@@ -119,23 +119,25 @@ struct TutorEntryView: View {
         ZStack {
             AppBackground()
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 22) {
                     TopBar(
-                        title: "问 AI 老师",
+                        title: "答疑",
                         subtitle: "先思考，再讲解",
                         leadingIcon: "xmark",
                         leadingLabel: "关闭",
                         onLeading: onClose
                     )
+                    .padding(.horizontal, -AppTheme.horizontalPadding)
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("把卡住的那道题\n教给我。")
-                            .font(.app(.largeTitle, weight: .heavy))
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("把卡住的那道题，\n交给我。")
+                            .font(.display(.largeTitle, weight: .bold))
                             .foregroundStyle(AppTheme.ink)
                             .lineSpacing(2)
                         Text("拍下来、从相册选，或者直接打出来。识别后可以先核对文字，再开始。")
                             .font(.app(.body))
                             .foregroundStyle(AppTheme.inkSecondary)
+                            .lineSpacing(2.5)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.horizontal, AppTheme.horizontalPadding)
@@ -148,7 +150,7 @@ struct TutorEntryView: View {
                             .padding(.horizontal, AppTheme.horizontalPadding)
                     }
 
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(title: "没想好问什么？试试示例", subtitle: "这些题目离线也能完整学习。")
                         VStack(spacing: 10) {
                             ForEach(entrySamples) { question in
@@ -162,7 +164,7 @@ struct TutorEntryView: View {
                     .padding(.horizontal, AppTheme.horizontalPadding)
                 }
                 .padding(.top, 2)
-                .padding(.bottom, 32)
+                .padding(.bottom, 34)
             }
             .scrollIndicators(.hidden)
 
@@ -203,15 +205,12 @@ struct TutorEntryView: View {
 
     private var captureCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill(AppTheme.brandSoft)
-                        .frame(width: 40, height: 40)
-                    Image(systemName: "camera.viewfinder")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(AppTheme.brand)
-                }
+            HStack(spacing: 12) {
+                Image(systemName: "camera.viewfinder")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(AppTheme.brand)
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("题目拍清楚，文字更准确")
                         .font(.app(.subheadline, weight: .bold))
@@ -223,7 +222,7 @@ struct TutorEntryView: View {
             }
 
             HStack(spacing: 10) {
-                PrimaryButton("拍照", icon: "camera.fill", isEnabled: cameraAvailable, testID: "tutor.camera") {
+                PrimaryButton("拍照", icon: "camera", isEnabled: cameraAvailable, testID: "tutor.camera") {
                     showCamera = true
                 }
                 PrimaryButton("从相册选", icon: "photo.on.rectangle", kind: .soft, testID: "tutor.photo") {
@@ -231,9 +230,25 @@ struct TutorEntryView: View {
                 }
             }
 
-            PrimaryButton("手动输入题目", icon: "keyboard", kind: .secondary, testID: "tutor.type") {
+            Button {
                 onDraft(TutorDraft(text: "", subject: .math, imageData: nil))
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "keyboard")
+                        .font(.system(size: 14, weight: .semibold))
+                    Text("手动输入题目")
+                        .font(.app(.subheadline, weight: .semibold))
+                }
+                .foregroundStyle(AppTheme.brand)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(AppTheme.brand.opacity(0.35), lineWidth: 1)
+                )
+                .contentShape(Rectangle())
             }
+            .buttonStyle(PressableStyle(scale: 0.98))
+            .accessibilityIdentifier("tutor.type")
 
             if !cameraAvailable {
                 Text("当前设备没有可用相机，可以用相册或手动输入。")
@@ -241,40 +256,48 @@ struct TutorEntryView: View {
                     .foregroundStyle(AppTheme.inkSecondary)
             }
         }
-        .surfaceCard(padding: 18, radius: 26)
+        .surfaceCard(padding: 18, radius: 16, shadow: false)
     }
 
     private var localModeCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "iphone")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(AppTheme.sun)
-                    .padding(.top, 1)
-                Text("现在是本地引导模式。示例题可以完整学习；其他题目只会得到思考提示，不提供标准答案。")
-                    .font(.app(.footnote))
+        HStack(alignment: .top, spacing: 12) {
+            Rectangle().fill(AppTheme.sun).frame(width: 3)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("现在是本地引导模式")
+                    .font(.app(.footnote, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
+                Text("示例题可以完整学习；其他题目只会得到思考提示，不提供标准答案。")
+                    .font(.app(.footnote))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            Button {
-                app.router.activeFlow = nil
-                app.router.selectedTab = .profile
-            } label: {
-                HStack(spacing: 4) {
-                    Text("去连接 AI 老师")
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 10, weight: .bold))
+                Button {
+                    app.router.activeFlow = nil
+                    app.router.selectedTab = .profile
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("去连接 AI 老师")
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .font(.app(.footnote, weight: .semibold))
+                    .foregroundStyle(AppTheme.brand)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
-                .font(.app(.footnote, weight: .semibold))
-                .foregroundStyle(AppTheme.brand)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .buttonStyle(PressableStyle(scale: 0.96))
+                .accessibilityIdentifier("tutor.entry.connectAI")
             }
-            .buttonStyle(PressableStyle(scale: 0.96))
-            .accessibilityIdentifier("tutor.entry.connectAI")
         }
-        .padding(14)
-        .background(AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.vertical, 14)
+        .padding(.trailing, 14)
+        .padding(.leading, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(AppTheme.stroke, lineWidth: 1)
+        )
     }
 
     private func process(_ image: UIImage) {
@@ -337,10 +360,11 @@ private struct EntrySampleRow: View {
                 SubjectBadge(subject: question.subject, showName: false)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(question.stem)
-                        .font(.app(.subheadline, weight: .semibold))
+                        .font(.display(.subheadline, weight: .semibold))
                         .foregroundStyle(AppTheme.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
+                        .lineSpacing(2)
                     Text("\(question.subject.displayName) · \(question.knowledgePoints.first ?? "综合")")
                         .font(.app(.caption))
                         .foregroundStyle(AppTheme.inkSecondary)
@@ -351,11 +375,8 @@ private struct EntrySampleRow: View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(AppTheme.inkTertiary)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .notebookCard(padding: 13, radius: 14, margin: question.subject.tint)
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(PressableStyle(scale: 0.98))
     }
@@ -395,14 +416,14 @@ struct ConfirmQuestionView: View {
     private var primaryTitle: String {
         if matchedQuestion != nil { return "开始答疑" }
         if app.isAIConnected {
-            return aiErrorMessage == nil ? "让 AI 老师读题" : "先用本地引导继续"
+            return aiErrorMessage == nil ? "请老师读题" : "先用本地引导继续"
         }
         return "开始思考"
     }
 
     private var primaryIcon: String {
         if matchedQuestion != nil { return "arrow.right" }
-        if app.isAIConnected && aiErrorMessage == nil { return "sparkles" }
+        if app.isAIConnected && aiErrorMessage == nil { return "checkmark.seal" }
         return "arrow.right"
     }
 
@@ -441,7 +462,7 @@ struct ConfirmQuestionView: View {
                 }
                 .padding(.horizontal, AppTheme.horizontalPadding)
                 .padding(.top, 2)
-                .padding(.bottom, 32)
+                .padding(.bottom, 34)
             }
             .scrollIndicators(.hidden)
 
@@ -463,8 +484,9 @@ struct ConfirmQuestionView: View {
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
+            Eyebrow(text: "开始之前")
             Text("先核对一下题目")
-                .font(.app(.title, weight: .heavy))
+                .font(.display(.title, weight: .bold))
                 .foregroundStyle(AppTheme.ink)
             Text("识别不完整或看错了，可以直接在下面修改。")
                 .font(.app(.subheadline))
@@ -481,9 +503,9 @@ struct ConfirmQuestionView: View {
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
                     .frame(maxHeight: 170)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(AppTheme.stroke, lineWidth: 1)
                     )
                 Text("识别自上方照片，可对照检查")
@@ -503,8 +525,8 @@ struct ConfirmQuestionView: View {
                     Text("把题目写在这里，例如：计算 1/2 + 1/3 = ？")
                         .font(.app(.body))
                         .foregroundStyle(AppTheme.inkTertiary)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 18)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 16)
                         .allowsHitTesting(false)
                 }
                 TextEditor(text: $text)
@@ -512,15 +534,15 @@ struct ConfirmQuestionView: View {
                     .foregroundStyle(AppTheme.ink)
                     .scrollContentBackground(.hidden)
                     .focused($editorFocused)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 10)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 8)
                     .frame(minHeight: 160)
                     .accessibilityIdentifier("confirm.textEditor")
                     .accessibilityLabel("题目内容")
             }
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(editorFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: editorFocused ? 1.5 : 1)
             )
             Text("提示：文字越完整，讲解越准确。")
@@ -554,14 +576,14 @@ struct ConfirmQuestionView: View {
         if matchedQuestion != nil {
             InlineNotice(
                 text: "已匹配到内置示例题，可以离线完整学习：分层提示、解析、判题和同类题都可用。",
-                icon: "checkmark.seal.fill",
+                icon: "checkmark.seal",
                 tone: .positive
             )
             .accessibilityIdentifier("confirm.matchedNotice")
         } else if aiErrorMessage == nil && app.isAIConnected {
             InlineNotice(
                 text: "将由 \(app.aiModeLabel) 读题并生成提示与解析，可能需要几秒钟。题目文字会发送到你配置的 AI 服务。",
-                icon: "sparkles",
+                icon: "exclamationmark.triangle",
                 tone: .info
             )
         } else if aiErrorMessage == nil {
@@ -579,7 +601,7 @@ struct ConfirmQuestionView: View {
         editorFocused = false
 
         if let matched = matchedQuestion {
-            begin(with: matched, modeTitle: "AI 答疑")
+            begin(with: matched, modeTitle: "答疑")
             return
         }
         if aiErrorMessage == nil, let provider = app.makeAIProvider() {
@@ -646,7 +668,7 @@ struct AppProcessingOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.28)
+            AppTheme.scrim.opacity(0.24)
                 .ignoresSafeArea()
             VStack(spacing: 12) {
                 ProgressView()
@@ -659,8 +681,12 @@ struct AppProcessingOverlay: View {
             }
             .padding(.horizontal, 28)
             .padding(.vertical, 22)
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .shadow(color: AppTheme.shadow.opacity(0.22), radius: 24, x: 0, y: 12)
+            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(AppTheme.stroke, lineWidth: 1)
+            )
+            .shadow(color: AppTheme.shadow.opacity(0.18), radius: 16, x: 0, y: 8)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)

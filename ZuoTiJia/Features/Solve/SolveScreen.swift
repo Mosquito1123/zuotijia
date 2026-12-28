@@ -55,7 +55,7 @@ struct SolveScreen: View {
             }
 
             if model.isPreparingVariant {
-                AppProcessingOverlay(text: "AI 老师正在出同类题…")
+                AppProcessingOverlay(text: "正在生成同类题…")
                     .transition(.opacity)
             }
         }
@@ -88,8 +88,8 @@ struct SolveScreen: View {
     // MARK: - Top bar
 
     private var topBar: some View {
-        HStack(spacing: 12) {
-            IconButton(icon: "xmark", accessibilityLabel: "关闭", tint: AppTheme.ink, background: AppTheme.card, size: 44) {
+        HStack(spacing: 10) {
+            IconButton(icon: "xmark", accessibilityLabel: "关闭", tint: AppTheme.ink, size: 44) {
                 app.speech.stop()
                 onClose()
             }
@@ -97,7 +97,7 @@ struct SolveScreen: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(model.launch.modeTitle)
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
                 Text("\(model.question.subject.displayName) · \(model.question.difficultyLabel)")
@@ -107,30 +107,47 @@ struct SolveScreen: View {
             }
             Spacer(minLength: 8)
             if let headerProgress {
-                Pill(text: headerProgress, icon: "list.number", foreground: AppTheme.ink, background: AppTheme.card)
+                Text(headerProgress)
+                    .font(.display(.footnote, weight: .bold).monospacedDigit())
+                    .foregroundStyle(AppTheme.ink)
+                    .padding(.horizontal, 10)
+                    .frame(height: 34)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(AppTheme.stroke, lineWidth: 1)
+                    )
+                    .accessibilityLabel("第 \(headerProgress) 题")
             } else {
-                modePill
+                modeTag
             }
         }
     }
 
-    private var modePill: some View {
+    private var modeTag: some View {
         let text: String
-        let icon: String
+        let tint: Color
         if model.question.isLocalGuide {
             text = "本地引导"
-            icon = "iphone"
+            tint = AppTheme.sunInk
         } else if model.question.isAIGenerated {
             text = "AI 内容"
-            icon = "sparkles"
+            tint = AppTheme.sky
         } else if model.question.origin == .curatedVariant {
             text = "同类题"
-            icon = "arrow.triangle.branch"
+            tint = AppTheme.sky
         } else {
             text = "原创示例"
-            icon = "checkmark.seal.fill"
+            tint = AppTheme.inkSecondary
         }
-        return Pill(text: text, icon: icon, foreground: AppTheme.ink, background: AppTheme.card)
+        return Text(text)
+            .font(.app(.caption, weight: .semibold))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 8)
+            .frame(height: 30)
+            .overlay(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .strokeBorder(tint.opacity(0.35), lineWidth: 1)
+            )
     }
 
     // MARK: - Routing by phase
@@ -154,7 +171,7 @@ struct SolveScreen: View {
     private var submitTitle: String {
         if model.inputMode == .freeResponse {
             if model.question.isAIGenerated && !model.question.answer.isEmpty && app.isAIConnected {
-                return model.isSubmitting ? "AI 老师正在看…" : "提交给 AI 老师"
+                return model.isSubmitting ? "正在批改…" : "提交给 AI 老师"
             }
             return "写好了，继续"
         }
@@ -196,13 +213,13 @@ struct SolveScreen: View {
         } else if model.question.isAIGenerated {
             InlineNotice(
                 text: "AI 生成内容，请结合课堂知识核对；解题步骤仅供参考。",
-                icon: "sparkles",
+                icon: "exclamationmark.triangle",
                 tone: .warm
             )
         }
 
         if model.inputMode == .singleChoice {
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 ForEach(model.question.options) { option in
                     ChoiceOptionRow(option: option, isSelected: model.selectedOptionID == option.id) {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -230,7 +247,7 @@ struct SolveScreen: View {
         if model.hasMoreHints {
             PrimaryButton(
                 "给我一点提示（\(model.revealedHints)/\(model.hintLadder.total)）",
-                icon: "lightbulb.fill",
+                icon: "lightbulb",
                 kind: .secondary,
                 testID: "solve.hint"
             ) {
@@ -240,20 +257,16 @@ struct SolveScreen: View {
                 }
             }
         } else if model.hintLadder.total > 0 {
-            HStack(spacing: 6) {
-                Image(systemName: "lightbulb.fill")
-                    .foregroundStyle(AppTheme.sun)
-                Text("提示已经全部给出，试着自己写出下一步。")
-                    .font(.app(.footnote))
-                    .foregroundStyle(AppTheme.inkSecondary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+            Text("提示已经全部给出，试着自己写出下一步。")
+                .font(.app(.footnote))
+                .foregroundStyle(AppTheme.inkSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
         }
 
         PrimaryButton(
             submitTitle,
-            icon: model.question.isAIGenerated && app.isAIConnected ? "sparkles" : "arrow.up.circle.fill",
+            icon: model.question.isAIGenerated && app.isAIConnected ? "checkmark.seal" : "arrow.right",
             isEnabled: model.canSubmit,
             isLoading: model.isSubmitting,
             testID: "solve.submit"
@@ -267,7 +280,7 @@ struct SolveScreen: View {
                 model.skipAndExplain()
             }
         } label: {
-            Text("不会，直接看解析思路")
+            Text("不会，先看解析思路")
                 .font(.app(.subheadline, weight: .semibold))
                 .foregroundStyle(AppTheme.brand)
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -284,7 +297,7 @@ struct SolveScreen: View {
     }
 
     private var answerInput: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text("你的答案")
                     .font(.app(.subheadline, weight: .semibold))
@@ -304,8 +317,8 @@ struct SolveScreen: View {
                         Text(answerPlaceholder)
                             .font(.app(.body))
                             .foregroundStyle(AppTheme.inkTertiary)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 18)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 16)
                             .allowsHitTesting(false)
                     }
                     TextEditor(text: $model.response)
@@ -313,15 +326,15 @@ struct SolveScreen: View {
                         .foregroundStyle(AppTheme.ink)
                         .scrollContentBackground(.hidden)
                         .focused($answerFocused)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 8)
                         .frame(minHeight: 124)
                         .accessibilityIdentifier("solve.answerField")
                         .accessibilityLabel("你的答案")
                 }
-                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(RuledPaperBackground(cornerRadius: 12), alignment: .bottom)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(answerFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: answerFocused ? 1.5 : 1)
                 )
             } else {
@@ -352,11 +365,11 @@ struct SolveScreen: View {
                         .accessibilityLabel("清空答案")
                     }
                 }
-                .padding(.horizontal, 16)
-                .frame(minHeight: 56)
-                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .padding(.horizontal, 14)
+                .frame(minHeight: 54)
+                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(answerFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: answerFocused ? 1.5 : 1)
                 )
             }
@@ -378,51 +391,43 @@ struct SolveScreen: View {
 
     private var attributionContent: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                ResultMedal(
-                    icon: model.wasSkipped ? "lightbulb.fill" : "scope",
-                    tint: AppTheme.sunInk,
-                    soft: AppTheme.sunSoft,
-                    size: 60
-                )
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(model.wasSkipped ? "先别急着看解析" : "差一点，再找找原因")
-                        .font(.app(.title2, weight: .heavy))
-                        .foregroundStyle(AppTheme.ink)
-                    Text(model.wasSkipped
-                         ? "看解析前，花 5 秒想想卡在哪里，记得更牢。"
-                         : "选一个最贴近的原因。确认后会收进错题本，之后帮你复习。")
-                        .font(.app(.footnote))
-                        .foregroundStyle(AppTheme.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 6) {
+                Eyebrow(text: model.wasSkipped ? "看解析之前" : "错因归因", tint: AppTheme.sunInk)
+                Text(model.wasSkipped ? "先花 5 秒，想想卡在哪里" : "差一点，再找找原因")
+                    .font(.display(.title2, weight: .bold))
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(model.wasSkipped
+                     ? "看解析前先想一下卡住的地方，记得更牢。"
+                     : "选一个最贴近的原因。确认后会收进错题本，之后帮你复习。")
+                    .font(.app(.footnote))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if !model.wasSkipped {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "pencil.circle.fill")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(AppTheme.sun)
-                        .padding(.top, 1)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("你的答案")
-                            .font(.app(.caption, weight: .semibold))
-                            .foregroundStyle(AppTheme.inkSecondary)
-                        Text(model.effectiveResponse.trimmingCharacters(in: .whitespacesAndNewlines))
-                            .font(.app(.body, weight: .semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("你的答案")
+                        .font(.app(.caption, weight: .semibold))
+                        .foregroundStyle(AppTheme.inkSecondary)
+                    Text(model.effectiveResponse.trimmingCharacters(in: .whitespacesAndNewlines))
+                        .font(.display(.body, weight: .semibold))
+                        .foregroundStyle(AppTheme.ink)
+                        .strikethrough(true, color: AppTheme.coral.opacity(0.55))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .surfaceCard(padding: 16, radius: 22)
+                .padding(.leading, 12)
+                .overlay(alignment: .leading) {
+                    Rectangle().fill(AppTheme.coral).frame(width: 2)
+                }
+                .padding(.vertical, 2)
             }
 
             if let suggestion = model.suggestion {
                 InlineNotice(
                     text: "\(model.suggestionLabel ?? "建议")：\(suggestion.explanation)",
-                    icon: "lightbulb.fill",
+                    icon: "lightbulb",
                     tone: .warm
                 )
                 .accessibilityIdentifier("attribution.suggestion")
@@ -455,11 +460,11 @@ struct SolveScreen: View {
                     .font(.app(.subheadline))
                     .foregroundStyle(AppTheme.ink)
                     .focused($noteFocused)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 14)
                     .frame(height: 50)
-                    .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(noteFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: noteFocused ? 1.5 : 1)
                     )
                     .accessibilityIdentifier("attribution.note")
@@ -489,46 +494,46 @@ struct SolveScreen: View {
 
     private var selfAssessContent: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                ResultMedal(icon: "checkmark.seal.fill", tint: AppTheme.sky, soft: AppTheme.skySoft, size: 60)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("做完了，先自查一下")
-                        .font(.app(.title2, weight: .heavy))
-                        .foregroundStyle(AppTheme.ink)
-                    Text(model.question.isLocalGuide
-                         ? "本地引导不提供标准答案。先对照下面的思路，诚实判断自己是否真的做出来了。"
-                         : "这道题没有唯一客观答案，请对照要点，诚实判断。")
-                        .font(.app(.footnote))
-                        .foregroundStyle(AppTheme.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 6) {
+                Eyebrow(text: "自查", tint: AppTheme.brand)
+                Text("做完了，先自查一下")
+                    .font(.display(.title2, weight: .bold))
+                    .foregroundStyle(AppTheme.ink)
+                Text(model.question.isLocalGuide
+                     ? "本地引导不提供标准答案。先对照下面的思路，诚实判断自己是否真的做出来了。"
+                     : "这道题没有唯一客观答案，请对照要点，诚实判断。")
+                    .font(.app(.footnote))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if let note = model.evaluationNote, !note.isEmpty {
-                InlineNotice(text: note, icon: "sparkles", tone: .info)
+                InlineNotice(text: note, icon: "checkmark.seal", tone: .info)
                     .accessibilityIdentifier("selfAssess.note")
             }
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("自查要点")
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
-                ForEach(Array(model.selfAssessChecklist.enumerated()), id: \.offset) { _, item in
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 15, weight: .semibold))
+                ForEach(Array(model.selfAssessChecklist.enumerated()), id: \.offset) { index, item in
+                    HStack(alignment: .top, spacing: 10) {
+                        Text("0\(index + 1)")
+                            .font(.display(.caption, weight: .bold))
+                            .monospacedDigit()
                             .foregroundStyle(AppTheme.brand)
                             .padding(.top, 1)
                         Text(item)
                             .font(.app(.subheadline))
                             .foregroundStyle(AppTheme.ink)
+                            .lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                 }
             }
-            .surfaceCard(padding: 18, radius: 24)
+            .surfaceCard(padding: 16, radius: 16, shadow: false)
 
             PrimaryButton("我做对了", icon: "checkmark", testID: "selfAssess.correct") {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -569,7 +574,7 @@ struct SolveScreen: View {
         explanationBanner
 
         if model.isIncorrectOutcome, let note = model.aiEvaluation?.feedback, !note.isEmpty {
-            InlineNotice(text: "AI 老师点评：\(note)", icon: "sparkles", tone: .info)
+            InlineNotice(text: "AI 老师点评：\(note)", icon: "checkmark.seal", tone: .info)
                 .accessibilityIdentifier("solve.aiFeedback")
         }
 
@@ -583,7 +588,7 @@ struct SolveScreen: View {
         )
 
         if model.question.isAIGenerated {
-            InlineNotice(text: "AI 生成内容，请结合课堂知识核对；解析仅供参考。", icon: "sparkles", tone: .warm)
+            InlineNotice(text: "AI 生成内容，请结合课堂知识核对；解析仅供参考。", icon: "exclamationmark.triangle", tone: .warm)
         } else if model.question.isLocalGuide {
             InlineNotice(text: "这只是思考脚手架，不是标准答案。连接 AI 老师后可以获得完整讲解。", icon: "iphone", tone: .warm)
         }
@@ -603,7 +608,7 @@ struct SolveScreen: View {
                     .foregroundStyle(AppTheme.ink)
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(model.question.knowledgePoints, id: \.self) { point in
-                        Pill(text: point, icon: "tag.fill", foreground: AppTheme.ink, background: AppTheme.card)
+                        Pill(text: point, icon: "tag", foreground: AppTheme.ink, background: AppTheme.card)
                     }
                 }
             }
@@ -612,13 +617,13 @@ struct SolveScreen: View {
         HStack(spacing: 10) {
             PrimaryButton(
                 app.speech.isSpeaking ? "停止朗读" : "朗读解析",
-                icon: app.speech.isSpeaking ? "stop.fill" : "speaker.wave.2.fill",
+                icon: app.speech.isSpeaking ? "stop.fill" : "speaker.wave.2",
                 kind: .soft,
                 testID: "solve.speak"
             ) {
                 app.speech.toggle(model.explanationTextForSpeech)
             }
-            PrimaryButton("追问 AI 老师", icon: "bubble.left.and.bubble.right.fill", kind: .secondary, testID: "solve.chat") {
+            PrimaryButton("追问老师", icon: "bubble.left.and.bubble.right", kind: .secondary, testID: "solve.chat") {
                 answerFocused = false
                 noteFocused = false
                 showChat = true
@@ -638,42 +643,41 @@ struct SolveScreen: View {
         let correct = model.isCorrectOutcome
         let title: String
         if correct {
-            title = model.outcome?.wasTracked == true ? "复习答对了！" : "答对了！"
+            title = model.outcome?.wasTracked == true ? "复习答对了" : "答对了"
         } else {
             title = model.wasSkipped ? "看懂了，就是收获" : "弄懂这一步，就赚到了"
         }
-        let fill = correct
-            ? Color(light: 0xEDF6F1, dark: 0x122E26)
-            : Color(light: 0xFFF7EA, dark: 0x2C2415)
+        let stamp = correct ? "答对" : (model.wasSkipped ? "已看解析" : "需订正")
+        let stampTint = correct ? AppTheme.success : AppTheme.coral
+        let stampSoft = correct ? AppTheme.successSoft : AppTheme.coralSoft
+        let fill = correct ? AppTheme.successSoft.opacity(0.65) : AppTheme.highlighterSoft
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                ResultMedal(
-                    icon: correct ? "checkmark" : "lightbulb.fill",
-                    tint: correct ? AppTheme.brand : AppTheme.sunInk,
-                    soft: correct ? AppTheme.brandSoft : AppTheme.sunSoft,
-                    size: 62
-                )
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.app(.title2, weight: .heavy))
-                        .foregroundStyle(AppTheme.ink)
-                    if let message = model.statusMessage {
-                        Text(message)
-                            .font(.app(.footnote))
-                            .foregroundStyle(AppTheme.inkSecondary)
-                            .lineSpacing(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("solve.statusMessage")
-                    }
-                }
+            HStack(alignment: .center, spacing: 12) {
+                CorrectionStamp(text: stamp, tint: stampTint, background: stampSoft)
+                Text(title)
+                    .font(.display(.title2, weight: .bold))
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
+            }
+            if let message = model.statusMessage {
+                Text(message)
+                    .font(.app(.footnote))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("solve.statusMessage")
             }
             if let entity = trackedProgress {
                 MasteryProgressRow(status: entity.status, streak: entity.correctStreak)
                     .accessibilityIdentifier("solve.masteryRow")
             }
         }
-        .surfaceCard(padding: 16, radius: 24, fill: fill)
+        .surfaceCard(padding: 16, radius: 16, fill: fill, shadow: false)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(stampTint.opacity(0.2), lineWidth: 1)
+        )
     }
 
     @ViewBuilder
@@ -735,5 +739,27 @@ struct SolveScreen: View {
                 proxy.scrollTo("solveTop", anchor: .top)
             }
         }
+    }
+}
+
+/// 横线答题纸：让自由作答的输入框更像练习册上的作答区。
+private struct RuledPaperBackground: View {
+    var cornerRadius: CGFloat = 12
+
+    var body: some View {
+        ZStack {
+            AppTheme.card
+            Canvas { context, size in
+                var y: CGFloat = 30
+                while y < size.height - 8 {
+                    var line = Path()
+                    line.move(to: CGPoint(x: 0, y: y))
+                    line.addLine(to: CGPoint(x: size.width, y: y))
+                    context.stroke(line, with: .color(AppTheme.paperRule.opacity(0.06)), lineWidth: 0.8)
+                    y += 26
+                }
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 }

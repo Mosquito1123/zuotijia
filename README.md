@@ -31,7 +31,7 @@
 - **本地优先**：判题、归因、复习调度、今日计划、学习报告全部在本机确定性计算，不联网也能闭环。
 - **AI 是增强，不是黑盒**：可接 DeepSeek 或任意 OpenAI 兼容代理；不内置任何密钥；不配置也能完整使用内置题库。
 - **全科目录**：语文、数学、英语、物理、化学、生物、历史、地理、道德与法治、科学，共 10 个学科；内置 17 道原创主问题 + 17 道原创变式，覆盖全部学科（数学 5 组，其余学科各 1–2 组）。任意学科的其他题目在连接 AI 后都可以问。
-- **对真实用户友好**：清新、有层次感的学生向界面；错误用“再想想 / 需订正”代替刺眼红叉；不排名、不诱导付费；支持深色模式、VoiceOver 标签与 44pt 触控区域。
+- **对真实用户友好的设计**：采用「现代练习册」设计语言——纸感画布与淡横线、墨蓝主色、钴蓝强调、朱红批改印章与荧光笔重点；衬线数字、活页卡片、下划线页签，拒绝模板化的“AI 味”渐变与圆体堆叠；答错用“再想想 / 需订正”代替刺眼红叉；不排名、不诱导付费；支持深色模式、VoiceOver 标签与 44pt 触控区域。
 
 ## 2. 功能闭环
 
@@ -45,7 +45,7 @@
 | **报告** | 近 7 天正确率、学习时长、连续学习天数、已掌握错题数；学习节奏柱状图、错因分布环形图、学科掌握条、薄弱知识点与本周小结；生成可分享的周报图片 |
 | **家长周报** | 面向家长的一页简报：四项核心数据、值得肯定的地方、可以怎样支持孩子、现阶段关注点、本周小结；可分享文本，在本机生成，不自动发送 |
 | **AI 老师** | DeepSeek 直连（Key 存本机钥匙串）或自定义 OpenAI 兼容代理（Key 可留空）；测试连接、保存启用、一键断开并清除密钥；AI 准备题目、批改主观题与自由追问 |
-| **我的** | 学习档案编辑、AI 配置、本地每日提醒、导出 JSON 学习数据、载入演示数据、清空学习记录、重置全部数据、隐私说明、关于与声明 |
+| **我的** | 学习档案编辑、AI 配置、本地每日提醒、导出 JSON 学习数据、载入演示数据、清空学习记录、重置全部数据、隐私与数据说明、使用条款、意见反馈、关于与声明 |
 
 ### 错因归因
 
@@ -177,7 +177,7 @@ xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 │   └── Tests/ZuoTiJiaCoreTests/   # 62 个测试
 ├── ZuoTiJia/
 │   ├── App/                       # ZuoTiJiaApp、RootView、MainTabView、AppModel、AppRouter
-│   ├── DesignSystem/              # Theme、Components（卡片、按钮、进度环、FlowLayout、结果徽章…）
+│   ├── DesignSystem/              # Theme、Components（纸感背景、活页卡片、印章、下划线页签、进度环、FlowLayout…）
 │   ├── Persistence/               # SwiftData 实体、AppStore、DemoData
 │   ├── Services/                  # OCRService（Vision）、CameraPicker、SpeechService、NotificationService、AISettings、KeychainStore
 │   └── Features/
@@ -189,13 +189,13 @@ xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 │       ├── Practice/              # 练习中心、练习会话与总结
 │       ├── Mistakes/              # 错题本、错题详情、调整错因
 │       ├── Report/                # 学习报告、家长周报、分享卡片
-│       └── Profile/               # 我的、学习档案、AI 设置、隐私说明、关于
+│       └── Profile/               # 我的、学习档案、AI 设置、隐私说明、使用条款、关于
 ├── ZuoTiJiaTests/                 # App 单元测试（37 个，含 Vision OCR 测试）
 ├── ZuoTiJiaUITests/               # XCUITest 功能/持久化/分享/相册 OCR 测试、LLM 端到端、无障碍审计、截图
 ├── Support/Info.plist             # 权限文案、启动屏、竖屏 iPhone、导出合规
 ├── ZuoTiJia/Resources/PrivacyInfo.xcprivacy
 ├── scripts/mock_llm_server.py     # 仅测试用的本地 OpenAI 兼容 mock LLM（README 端到端验证用）
-├── docs/                          # 架构、隐私政策、上架清单、测试记录、截图、OCR 示例图
+├── docs/                          # 架构、隐私政策、使用条款、上架清单、测试记录、截图、OCR 示例图
 │   └── samples/ocr-sample.png     # 相册 OCR UI 测试用示例题图（simctl addmedia）
 ├── .github/workflows/ci.yml       # CI：单个 macOS job 运行核心测试 + 模拟器构建 + App 单元测试（有模拟器时）
 └── .gitignore
@@ -216,9 +216,11 @@ xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 
 ## 7. 设计说明
 
-- **关键词**：清新、安静、有层次；深松石绿 + 暖白画布 + 晨光橙点缀；深色模式采用独立色板而不是简单反色。
-- **视觉层次**：品牌渐变 Hero 卡片 + 大量留白 + 28pt 圆角卡片；关键数字使用圆体重量级字重；装饰弧线与暖光只出现在 Hero 区域，不干扰内容。
-- **面向学生**：答错用暖橙与“弄懂这一步，就赚到了”等文案；解析顶部始终有掌握进度；提示一次给一条；不展示分数排名、不制造焦虑。
+- **设计语言：现代练习册**。纸感暖白画布配淡横线与左侧朱红页边线；墨蓝文字、钴蓝主操作、朱红批改印章、荧光笔黄重点；App 图标同步为墨蓝方格底上的活页题卡与钴蓝对勾。
+- **字体与层级**：正文与控件使用系统无衬线（苹方 / SF）；标题与数字使用系统衬线（New York 等宽数字），像一本排好版的练习册。全站移除了圆体与重字重堆叠。
+- **组件规范**：卡片 14–18pt 圆角、1px 墨线描边、极轻阴影或无阴影；核心内容用“活页卡片”（左侧学科色页边线）；筛选使用下划线式 `PaperTab`；结果用略倾斜的 `CorrectionStamp` 朱批印章表达，不依赖颜色单独传达含义。
+- **关键流程**：首页为“今日专注封面 + 两步计划清单 + 作业清单”；答疑为“拍题卡 → 活页题卡 → 荧光笔提示条 → 错因选择 → 朱批结果页 → 分步解析”；错题本为“数字台账 + 下划线筛选 + 活页错题卡”。
+- **面向学生**：答错用暖色与“弄懂这一步，就赚到了”等文案；解析顶部始终有掌握进度；提示一次给一条；不展示分数排名、不制造焦虑。
 - **面向家长**：只呈现学习行为与可执行的陪伴建议，不给孩子贴标签。
 - **无障碍**：语义色板（正文与背景对比度 ≥ 4.5:1，已通过引导页完整的 XCUITest 无障碍审计）；主要按钮 44–54pt；VoiceOver 标签、合并/忽略装饰元素；系统动画遵循“减少动态效果”偏好；首页三列 Hero 统计在超大 Dynamic Type 下会显得拥挤（见已知限制）。
 
@@ -226,11 +228,11 @@ xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 
 - **真实 DeepSeek 用例尚未跑通真实响应**：本机没有可用 DeepSeek Key，因此 `testLiveDeepSeekEndToEnd` 被跳过；真实 HTTP 链路已由本地 mock LLM 端到端用例验证。把 Key 放入 `.secrets/deepseek.key`（已忽略）后运行该用例即可完成真实模型验证。
 - **真机相机与通知送达未验证**：模拟器无相机；自动化已验证相册 OCR、通知授权弹窗与时间选择器、导出/分享面板与分享后的系统界面，但拍照、到点通知实际送达和分享面板内的“存储到文件/存储图像”动作需要在真机/手动回归。
-- **带签名真机构建未通过**：检测到连接的 iPhone XR，但使用本机 Personal Team 构建提示“Your team has no devices from which to generate a provisioning profile”；未擅自使用设备上的其他公司团队/证书。需把设备加入你的 Apple Developer 团队，或在 Xcode 中选择正确团队。
+- **真机已验证到安装阶段**：已用 Personal Team 自动登记设备并完成对连接的 iPhone XR（iOS 18.7.12）的签名构建与安装；首次启动需在设备上「设置 → 通用 → VPN 与设备管理」信任开发者证书，之后才能验证真机相机拍题与通知送达。
 - **内置题库是原创示例库**：10 个学科、17 道主问题 + 17 道变式；未命中题库时，离线只提供思考脚手架，不伪造标准答案；整页检查不会自动识别手写答案，需要逐题填写。
 - **AI 内容仅供参考**：直连 DeepSeek 需要你自己的 API Key 与余额；AI 生成的讲解、批改、归因和同类题可能有误；主观题采用“正确 / 需订正 / 需自查”的保守策略。
 - **未实现云端后端**：没有账号、CloudKit 同步或远程家长查看；家长周报是本地生成 + 手动分享。生产环境若希望免配置使用 AI，需要自建代理并配置为自定义 Base URL。
-- **上架 / TestFlight 未执行**：仓库已准备隐私清单、权限文案、隐私政策（`docs/PRIVACY.md`，可用 GitHub 链接作为公开 URL）、审核备注、元数据草稿和归档命令，详见 `docs/RELEASE.md`。没有 Apple Developer 团队签名、App Store Connect 记录与上传凭据，也没有实际上传 TestFlight/App Store；中国区上架还涉及 ICP 备案、教育类 App 备案/资质与生成式 AI 合规，需由你或专业顾问确认。
+- **TestFlight / 上架仍未执行**：仓库已准备隐私清单、权限文案、隐私政策（`docs/PRIVACY.md`，可用 GitHub 链接作为公开 URL）、使用条款（`docs/TERMS.md`）、审核备注、元数据草稿和归档命令，详见 `docs/RELEASE.md`。已使用 Personal Team 对 iPhone XR 完成签名安装，但首次启动仍需在设备上信任开发者证书；TestFlight / App Store 上传仍缺少 App Store Connect 凭据与团队授权；中国区上架还涉及 ICP 备案、教育类 App 备案/资质与生成式 AI 合规，需由你或专业顾问确认。
 - **仅简体中文 iPhone 竖屏**；未做 iPad、横屏、多语言；首页三列统计在超大 Dynamic Type 下会显得拥挤。
 
 ## 9. 隐私与数据
@@ -241,6 +243,7 @@ xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 - 仅当你主动启用 AI 老师时，题目文字、作答与追问才会发送给你配置的 AI 服务；
 - 支持导出 JSON、清空学习记录、重置全部数据；
 - 完整隐私政策：[`docs/PRIVACY.md`](docs/PRIVACY.md)；App 内「我的 → 隐私与数据说明」有同步的中文说明。
+- 使用条款：[`docs/TERMS.md`](docs/TERMS.md)；App 内「我的 → 使用条款」有同步的中文说明（含 AI 内容边界、未成年人使用与付费说明）。
 
 ## 10. 声明
 

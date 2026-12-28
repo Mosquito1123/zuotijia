@@ -29,7 +29,7 @@ struct TutorChatView: View {
 
     private var greeting: String {
         if app.isAIConnected {
-            return "我是你的 AI 老师小做。关于这道题，你卡在哪一步了？可以直接问我，也可以点下面的问题。"
+            return "我是你的答疑老师小做。关于这道题，你卡在哪一步了？可以直接问我，也可以点下面的问题。"
         }
         return "我是小做，现在是本地引导模式。点下面的常见问题，我可以直接回答；想自由追问，可以到「我的 → AI 老师」连接 DeepSeek 或自己的代理。"
     }
@@ -39,7 +39,7 @@ struct TutorChatView: View {
             AppBackground()
             VStack(spacing: 0) {
                 header
-                Divider().overlay(AppTheme.divider)
+                Hairline()
                 conversation
             }
         }
@@ -64,30 +64,30 @@ struct TutorChatView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            BrandMark(size: 34)
+            BrandMark(size: 32)
             VStack(alignment: .leading, spacing: 1) {
-                Text("AI 老师 · 小做")
-                    .font(.app(.headline, weight: .bold))
+                Text("答疑老师 · 小做")
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("\(app.isAIConnected ? app.aiModeLabel : "本地引导") · \(question.subject.shortName)")
                     .font(.app(.caption, weight: .medium))
                     .foregroundStyle(AppTheme.inkSecondary)
             }
             Spacer(minLength: 8)
-            IconButton(icon: "trash", accessibilityLabel: "清空对话", tint: AppTheme.inkSecondary, background: AppTheme.card, size: 44) {
+            IconButton(icon: "trash", accessibilityLabel: "清空对话", tint: AppTheme.inkSecondary, size: 44) {
                 showClearConfirm = true
             }
             .disabled(messages.isEmpty || isReplying)
             .opacity(messages.isEmpty ? 0.4 : 1)
             .accessibilityIdentifier("chat.clear")
-            IconButton(icon: "xmark", accessibilityLabel: "关闭", tint: AppTheme.ink, background: AppTheme.card, size: 44) {
+            IconButton(icon: "xmark", accessibilityLabel: "关闭", tint: AppTheme.ink, size: 44) {
                 dismiss()
             }
             .accessibilityIdentifier("chat.close")
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-        .padding(.bottom, 10)
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
     }
 
     // MARK: - Conversation
@@ -95,7 +95,7 @@ struct TutorChatView: View {
     private var conversation: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: 14) {
                     assistantBubble(greeting, isGreeting: true)
                     ForEach(messages) { message in
                         if message.role == .user {
@@ -133,32 +133,38 @@ struct TutorChatView: View {
 
     private func assistantBubble(_ text: String, isGreeting: Bool) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            BrandMark(size: 28)
-            Text(markdown(text))
-                .font(.app(.subheadline))
-                .foregroundStyle(AppTheme.ink)
-                .lineSpacing(3)
-                .textSelection(.enabled)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
-                .background(AppTheme.card, in: UnevenRoundedRectangle(
-                    topLeadingRadius: 6,
-                    bottomLeadingRadius: 20,
-                    bottomTrailingRadius: 20,
-                    topTrailingRadius: 20,
+            BrandMark(size: 26)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("小做")
+                    .font(.app(.caption2, weight: .semibold))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .padding(.bottom, 3)
+                Text(markdown(text))
+                    .font(.app(.subheadline))
+                    .foregroundStyle(AppTheme.ink)
+                    .lineSpacing(3)
+                    .textSelection(.enabled)
+            }
+            .padding(.horizontal, 13)
+            .padding(.vertical, 10)
+            .background(AppTheme.card, in: UnevenRoundedRectangle(
+                topLeadingRadius: 3,
+                bottomLeadingRadius: 12,
+                bottomTrailingRadius: 12,
+                topTrailingRadius: 12,
+                style: .continuous
+            ))
+            .overlay(
+                UnevenRoundedRectangle(
+                    topLeadingRadius: 3,
+                    bottomLeadingRadius: 12,
+                    bottomTrailingRadius: 12,
+                    topTrailingRadius: 12,
                     style: .continuous
-                ))
-                .overlay(
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: 6,
-                        bottomLeadingRadius: 20,
-                        bottomTrailingRadius: 20,
-                        topTrailingRadius: 20,
-                        style: .continuous
-                    )
-                    .strokeBorder(AppTheme.stroke.opacity(0.85), lineWidth: 1)
                 )
-            Spacer(minLength: 26)
+                .strokeBorder(AppTheme.stroke, lineWidth: 1)
+            )
+            Spacer(minLength: 24)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(isGreeting ? "chat.greeting" : "chat.assistantMessage")
@@ -171,13 +177,13 @@ struct TutorChatView: View {
                 .font(.app(.subheadline))
                 .foregroundStyle(AppTheme.onBrand)
                 .lineSpacing(2)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 10)
                 .background(AppTheme.brandFill, in: UnevenRoundedRectangle(
-                    topLeadingRadius: 20,
-                    bottomLeadingRadius: 20,
-                    bottomTrailingRadius: 6,
-                    topTrailingRadius: 20,
+                    topLeadingRadius: 12,
+                    bottomLeadingRadius: 12,
+                    bottomTrailingRadius: 3,
+                    topTrailingRadius: 12,
                     style: .continuous
                 ))
                 .textSelection(.enabled)
@@ -189,7 +195,7 @@ struct TutorChatView: View {
 
     private var typingBubble: some View {
         HStack(alignment: .center, spacing: 8) {
-            BrandMark(size: 28)
+            BrandMark(size: 26)
             HStack(spacing: 8) {
                 ProgressView()
                     .controlSize(.small)
@@ -198,11 +204,11 @@ struct TutorChatView: View {
                     .font(.app(.footnote, weight: .medium))
                     .foregroundStyle(AppTheme.inkSecondary)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.85), lineWidth: 1))
-            Spacer(minLength: 26)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 10)
+            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
+            Spacer(minLength: 24)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("小做正在组织语言")
@@ -234,7 +240,7 @@ struct TutorChatView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(AppTheme.coralSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(AppTheme.coralSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .accessibilityIdentifier("chat.error")
             }
 
@@ -249,11 +255,15 @@ struct TutorChatView: View {
                                 .foregroundStyle(AppTheme.brand)
                                 .lineLimit(1)
                                 .padding(.horizontal, 12)
-                                .frame(height: 44)
-                                .background(AppTheme.brandSoft, in: Capsule())
-                                .contentShape(Capsule())
+                                .frame(height: 40)
+                                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .strokeBorder(AppTheme.brand.opacity(0.3), lineWidth: 1)
+                                )
+                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(PressableStyle(scale: 0.95))
+                        .buttonStyle(PressableStyle(scale: 0.96))
                         .disabled(isReplying)
                         .opacity(isReplying ? 0.5 : 1)
                         .accessibilityIdentifier("chat.chip.\(index)")
@@ -273,11 +283,11 @@ struct TutorChatView: View {
                     .onSubmit {
                         if !trimmedInput.isEmpty && !isReplying { send(trimmedInput) }
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
-                    .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .padding(.horizontal, 13)
+                    .padding(.vertical, 10)
+                    .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(inputFocused ? AppTheme.brand : AppTheme.stroke, lineWidth: inputFocused ? 1.5 : 1)
                     )
                     .accessibilityIdentifier("chat.input")
@@ -290,11 +300,11 @@ struct TutorChatView: View {
                     send(trimmedInput)
                 } label: {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 17, weight: .heavy))
+                        .font(.system(size: 16, weight: .heavy))
                         .foregroundStyle(AppTheme.onBrand)
-                        .frame(width: 46, height: 46)
-                        .background(AppTheme.brandFill, in: Circle())
-                        .contentShape(Circle())
+                        .frame(width: 44, height: 44)
+                        .background(AppTheme.brandFill, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle(scale: 0.92))
                 .disabled(trimmedInput.isEmpty || isReplying)
@@ -308,7 +318,7 @@ struct TutorChatView: View {
         .padding(.top, 8)
         .background(
             AppTheme.canvas
-                .overlay(alignment: .top) { Divider().overlay(AppTheme.divider) }
+                .overlay(alignment: .top) { Hairline() }
                 .ignoresSafeArea(edges: .bottom)
         )
     }

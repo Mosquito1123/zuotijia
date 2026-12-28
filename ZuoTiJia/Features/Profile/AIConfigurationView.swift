@@ -113,14 +113,11 @@ struct AIConfigurationView: View {
 
     private var statusCard: some View {
         HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(app.isAIConnected ? AppTheme.brandFill : AppTheme.card)
-                    .frame(width: 46, height: 46)
-                Image(systemName: app.isAIConnected ? "sparkles" : "iphone")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(app.isAIConnected ? AppTheme.onBrand : AppTheme.sunInk)
-            }
+            Image(systemName: app.isAIConnected ? "checkmark.seal" : "iphone")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(app.isAIConnected ? AppTheme.brand : AppTheme.sunInk)
+                .frame(width: 42, height: 42)
+                .background(app.isAIConnected ? AppTheme.brandSoft : AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text("当前状态")
@@ -128,13 +125,13 @@ struct AIConfigurationView: View {
                         .foregroundStyle(AppTheme.inkSecondary)
                     Spacer(minLength: 4)
                     if app.isAIConnected {
-                        Pill(text: "已启用", icon: "checkmark.seal.fill", foreground: AppTheme.ink, background: AppTheme.card, fontSize: .caption2)
+                        Pill(text: "已启用", icon: "checkmark", foreground: AppTheme.ink, background: AppTheme.card, fontSize: .caption2)
                     } else {
-                        Pill(text: "离线可用", icon: "lock.fill", foreground: AppTheme.ink, background: AppTheme.card, fontSize: .caption2)
+                        Pill(text: "离线可用", icon: "lock", foreground: AppTheme.ink, background: AppTheme.card, fontSize: .caption2)
                     }
                 }
                 Text(app.isAIConnected ? app.aiModeLabel : "本地引导模式")
-                    .font(.app(.title3, weight: .heavy))
+                    .font(.display(.title3, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                     .accessibilityIdentifier("ai.currentStatus")
                 Text(app.aiSettings.statusDetail)
@@ -144,7 +141,7 @@ struct AIConfigurationView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .surfaceCard(padding: 18, radius: 24, fill: app.isAIConnected ? AppTheme.brandSoft : AppTheme.sunSoft)
+        .surfaceCard(padding: 16, radius: 16, fill: (app.isAIConnected ? AppTheme.brandSoft : AppTheme.sunSoft).opacity(0.75), shadow: false)
     }
 
     // MARK: - Provider
@@ -184,16 +181,13 @@ struct AIConfigurationView: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(selected ? AppTheme.brandFill : AppTheme.brandSoft)
-                            .frame(width: 36, height: 36)
-                        Image(systemName: icon)
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(selected ? AppTheme.onBrand : AppTheme.brand)
-                    }
+                    Image(systemName: icon)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(selected ? AppTheme.onBrand : AppTheme.brand)
+                        .frame(width: 32, height: 32)
+                        .background(selected ? AppTheme.brandFill : AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     Spacer(minLength: 4)
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: selected ? "checkmark.square.fill" : "square")
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(selected ? AppTheme.brand : AppTheme.strokeStrong)
                 }
@@ -206,14 +200,14 @@ struct AIConfigurationView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(13)
-            .frame(maxWidth: .infinity, minHeight: 122, alignment: .topLeading)
-            .background(selected ? AppTheme.brandSoft : AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
+            .background(selected ? AppTheme.brandSoft : AppTheme.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(selected ? AppTheme.brand : AppTheme.stroke, lineWidth: selected ? 1.6 : 1)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(PressableStyle(scale: 0.97))
         .accessibilityLabel("\(title)，\(subtitle.replacingOccurrences(of: "\n", with: "，"))")
@@ -242,9 +236,9 @@ struct AIConfigurationView: View {
                     .focused($focusedField, equals: .baseURL)
                     .padding(.horizontal, 14)
                     .frame(height: 52)
-                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(focusedField == .baseURL ? AppTheme.brand : AppTheme.stroke, lineWidth: focusedField == .baseURL ? 1.5 : 1)
                     )
                     .accessibilityIdentifier("ai.baseURL")
@@ -268,9 +262,9 @@ struct AIConfigurationView: View {
                     .focused($focusedField, equals: .model)
                     .padding(.horizontal, 14)
                     .frame(height: 52)
-                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(focusedField == .model ? AppTheme.brand : AppTheme.stroke, lineWidth: focusedField == .model ? 1.5 : 1)
                     )
                     .accessibilityIdentifier("ai.model")
@@ -289,9 +283,9 @@ struct AIConfigurationView: View {
                     .focused($focusedField, equals: .key)
                     .padding(.horizontal, 14)
                     .frame(height: 52)
-                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(focusedField == .key ? AppTheme.brand : AppTheme.stroke, lineWidth: focusedField == .key ? 1.5 : 1)
                     )
                     .accessibilityIdentifier("ai.apiKey")
@@ -317,7 +311,7 @@ struct AIConfigurationView: View {
                 }
             }
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .surfaceCard(padding: 16, radius: 16, shadow: false)
     }
 
     // MARK: - Actions

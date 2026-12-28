@@ -104,9 +104,9 @@ struct PracticeSessionView: View {
 
     private var summaryTitle: String {
         if results.isEmpty { return "这一组练完了" }
-        if correctCount == results.count { return "全部答对，漂亮！" }
-        if correctCount == 0 { return "别灰心，错题已经收好了" }
-        return "这一组练完了！"
+        if correctCount == results.count { return "全部答对" }
+        if correctCount == 0 { return "错题已经收好了" }
+        return "这一组练完了"
     }
 
     private var summaryMessage: String {
@@ -133,44 +133,47 @@ struct PracticeSessionView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack {
                         Spacer()
-                        IconButton(icon: "xmark", accessibilityLabel: "关闭", tint: AppTheme.ink, background: AppTheme.card, size: 44) {
+                        IconButton(icon: "xmark", accessibilityLabel: "关闭", tint: AppTheme.ink, size: 44) {
                             dismiss()
                         }
                         .accessibilityIdentifier("practice.summary.close")
                     }
                     .padding(.horizontal, AppTheme.horizontalPadding)
 
-                    VStack(spacing: 14) {
-                        ResultMedal(
-                            icon: correctCount == results.count ? "checkmark" : "flag.checkered",
-                            tint: AppTheme.brand,
-                            soft: AppTheme.brandSoft,
-                            size: 86
-                        )
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 12) {
+                            CorrectionStamp(
+                                text: correctCount == results.count && !results.isEmpty ? "全对" : "完成",
+                                tint: correctCount == results.count && !results.isEmpty ? AppTheme.success : AppTheme.brand,
+                                background: correctCount == results.count && !results.isEmpty ? AppTheme.successSoft : AppTheme.brandSoft
+                            )
+                            Text("\(launch.title) · 完成 \(results.count) 题")
+                                .font(.app(.footnote, weight: .medium))
+                                .foregroundStyle(AppTheme.inkSecondary)
+                        }
                         Text(summaryTitle)
-                            .font(.app(.title, weight: .heavy))
+                            .font(.display(.largeTitle, weight: .bold))
                             .foregroundStyle(AppTheme.ink)
-                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("practice.summaryTitle")
-                        Text("\(launch.title) · 完成 \(results.count) 题")
-                            .font(.app(.subheadline, weight: .medium))
-                            .foregroundStyle(AppTheme.inkSecondary)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, AppTheme.horizontalPadding)
+                    .padding(.top, 2)
 
-                    VStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 16) {
                         HStack(spacing: 16) {
                             ProgressRing(
                                 progress: accuracy,
-                                size: 96,
-                                lineWidth: 10,
-                                tint: AppTheme.brand,
-                                trackColor: AppTheme.stroke.opacity(0.6)
+                                size: 92,
+                                lineWidth: 8,
+                                tint: AppTheme.brandFill,
+                                trackColor: AppTheme.divider
                             ) {
                                 VStack(spacing: 0) {
                                     Text("\(Int((accuracy * 100).rounded()))%")
-                                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                                        .font(.display(.title2, weight: .bold))
+                                        .monospacedDigit()
                                         .foregroundStyle(AppTheme.ink)
                                     Text("正确率")
                                         .font(.app(.caption2, weight: .medium))
@@ -179,76 +182,81 @@ struct PracticeSessionView: View {
                             }
                             .accessibilityLabel("正确率 \(Int((accuracy * 100).rounded()))%")
 
-                            VStack(spacing: 10) {
-                                summaryStat(icon: "checkmark.circle.fill", tint: AppTheme.brand, title: "答对", value: "\(correctCount) 题")
-                                summaryStat(icon: "arrow.triangle.2.circlepath", tint: AppTheme.sun, title: "需巩固", value: "\(incorrectResults.count) 题")
+                            VStack(spacing: 12) {
+                                summaryStat(icon: "checkmark", tint: AppTheme.success, title: "答对", value: "\(correctCount) 题")
+                                summaryStat(icon: "arrow.triangle.2.circlepath", tint: AppTheme.coral, title: "需巩固", value: "\(incorrectResults.count) 题")
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        Divider().overlay(AppTheme.divider)
+                        Hairline()
                         HStack(spacing: 8) {
-                            Image(systemName: "clock.fill")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(AppTheme.inkSecondary)
                             Text("本次用时")
                                 .font(.app(.footnote))
                                 .foregroundStyle(AppTheme.inkSecondary)
                             Spacer()
                             Text(AppFormat.duration(elapsedSeconds))
-                                .font(.app(.subheadline, weight: .bold))
+                                .font(.display(.subheadline, weight: .bold))
                                 .foregroundStyle(AppTheme.ink)
                         }
                     }
-                    .surfaceCard(padding: 18, radius: 26)
+                    .surfaceCard(padding: 18, radius: 16, shadow: false)
+                    .padding(.horizontal, AppTheme.horizontalPadding)
 
                     InlineNotice(
                         text: summaryMessage,
-                        icon: incorrectResults.isEmpty ? "sparkles" : "book.closed.fill",
+                        icon: incorrectResults.isEmpty ? "checkmark.seal" : "book.closed",
                         tone: incorrectResults.isEmpty ? .positive : .info
                     )
                     .accessibilityIdentifier("practice.summaryMessage")
+                    .padding(.horizontal, AppTheme.horizontalPadding)
 
                     if !incorrectResults.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("本次需要巩固")
-                                .font(.app(.headline, weight: .bold))
+                                .font(.display(.headline, weight: .bold))
                                 .foregroundStyle(AppTheme.ink)
-                            ForEach(incorrectResults, id: \.questionID) { outcome in
+                            ForEach(Array(incorrectResults.enumerated()), id: \.element.questionID) { index, outcome in
                                 if let item = launch.items.first(where: { $0.question.id == outcome.questionID }) {
                                     HStack(alignment: .top, spacing: 10) {
-                                        Image(systemName: "book.closed.fill")
-                                            .font(.system(size: 12, weight: .semibold))
-                                            .foregroundStyle(AppTheme.sun)
-                                            .padding(.top, 2)
+                                        Text("\(index + 1)")
+                                            .font(.display(.caption, weight: .bold))
+                                            .monospacedDigit()
+                                            .foregroundStyle(AppTheme.sunInk)
+                                            .frame(width: 22, height: 22)
+                                            .background(AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                                         Text(item.question.stem)
                                             .font(.app(.footnote, weight: .medium))
                                             .foregroundStyle(AppTheme.ink)
                                             .lineLimit(2)
                                             .multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
                                         Spacer(minLength: 4)
                                     }
-                                    if outcome.questionID != incorrectResults.last?.questionID {
-                                        Divider().overlay(AppTheme.divider)
+                                    if index < incorrectResults.count - 1 {
+                                        Hairline().padding(.leading, 32)
                                     }
                                 }
                             }
                         }
-                        .surfaceCard(padding: 16, radius: 22)
+                        .surfaceCard(padding: 16, radius: 16, shadow: false)
+                        .padding(.horizontal, AppTheme.horizontalPadding)
                     }
 
-                    PrimaryButton("完成", icon: "checkmark", testID: "practice.finish") {
-                        dismiss()
-                    }
-
-                    if !incorrectResults.isEmpty {
-                        PrimaryButton("去错题本看看", icon: "book.closed.fill", kind: .soft, testID: "practice.goMistakes") {
-                            app.router.selectedTab = .mistakes
+                    VStack(spacing: 10) {
+                        PrimaryButton("完成", icon: "checkmark", testID: "practice.finish") {
                             dismiss()
                         }
+
+                        if !incorrectResults.isEmpty {
+                            PrimaryButton("去错题本看看", icon: "book.closed", kind: .soft, testID: "practice.goMistakes") {
+                                app.router.selectedTab = .mistakes
+                                dismiss()
+                            }
+                        }
                     }
+                    .padding(.horizontal, AppTheme.horizontalPadding)
                 }
-                .padding(.horizontal, AppTheme.horizontalPadding)
-                .padding(.bottom, 32)
+                .padding(.bottom, 34)
             }
             .scrollIndicators(.hidden)
         }
@@ -258,8 +266,10 @@ struct PracticeSessionView: View {
     private func summaryStat(icon: String, tint: Color, title: String, value: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(tint)
+                .frame(width: 22, height: 22)
+                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             Text(title)
                 .font(.app(.footnote))
                 .foregroundStyle(AppTheme.inkSecondary)

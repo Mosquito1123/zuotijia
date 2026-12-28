@@ -46,8 +46,8 @@ enum HomeworkVerdict: String {
 
     var tint: Color {
         switch self {
-        case .correct: AppTheme.brand
-        case .incorrect: AppTheme.sunInk
+        case .correct: AppTheme.success
+        case .incorrect: AppTheme.coralInk
         case .needsReview: AppTheme.sky
         case .ungraded: AppTheme.inkSecondary
         }
@@ -55,8 +55,8 @@ enum HomeworkVerdict: String {
 
     var soft: Color {
         switch self {
-        case .correct: AppTheme.brandSoft
-        case .incorrect: AppTheme.sunSoft
+        case .correct: AppTheme.successSoft
+        case .incorrect: AppTheme.coralSoft
         case .needsReview: AppTheme.skySoft
         case .ungraded: AppTheme.canvas
         }
@@ -217,26 +217,25 @@ struct HomeworkFlowView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 8) {
+                        Eyebrow(text: "整页检查")
                         Text("整页作业，\n一起检查。")
-                            .font(.app(.largeTitle, weight: .heavy))
+                            .font(.display(.largeTitle, weight: .bold))
                             .foregroundStyle(AppTheme.ink)
                             .lineSpacing(2)
                         Text("先识别并按题号拆分，再由你核对题干、补上答案，最后统一批改。错题会自动收进错题本。")
                             .font(.app(.body))
                             .foregroundStyle(AppTheme.inkSecondary)
+                            .lineSpacing(2.5)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     VStack(alignment: .leading, spacing: 14) {
-                        HStack(spacing: 10) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                    .fill(AppTheme.brandSoft)
-                                    .frame(width: 40, height: 40)
-                                Image(systemName: "doc.viewfinder")
-                                    .font(.system(size: 17, weight: .semibold))
-                                    .foregroundStyle(AppTheme.brand)
-                            }
+                        HStack(spacing: 12) {
+                            Image(systemName: "doc.viewfinder")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(AppTheme.brand)
+                                .frame(width: 36, height: 36)
+                                .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("一页作业，一次拍全")
                                     .font(.app(.subheadline, weight: .bold))
@@ -248,7 +247,7 @@ struct HomeworkFlowView: View {
                         }
 
                         HStack(spacing: 10) {
-                            PrimaryButton("拍照", icon: "camera.fill", isEnabled: cameraAvailable, testID: "homework.camera") {
+                            PrimaryButton("拍照", icon: "camera", isEnabled: cameraAvailable, testID: "homework.camera") {
                                 showCamera = true
                             }
                             PrimaryButton("从相册选", icon: "photo.on.rectangle", kind: .soft, testID: "homework.photo") {
@@ -256,10 +255,26 @@ struct HomeworkFlowView: View {
                             }
                         }
 
-                        PrimaryButton("手动录入题目", icon: "keyboard", kind: .secondary, testID: "homework.manual") {
+                        Button {
                             draft = HomeworkDraft(subject: .math, items: [HomeworkItemDraft()])
                             stage = .setup
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "keyboard")
+                                    .font(.system(size: 14, weight: .semibold))
+                                Text("手动录入题目")
+                                    .font(.app(.subheadline, weight: .semibold))
+                            }
+                            .foregroundStyle(AppTheme.brand)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(AppTheme.brand.opacity(0.35), lineWidth: 1)
+                            )
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(PressableStyle(scale: 0.98))
+                        .accessibilityIdentifier("homework.manual")
 
                         if !cameraAvailable {
                             Text("当前设备没有可用相机，可以用相册、手动录入，或直接试示例作业。")
@@ -267,11 +282,11 @@ struct HomeworkFlowView: View {
                                 .foregroundStyle(AppTheme.inkSecondary)
                         }
                     }
-                    .surfaceCard(padding: 18, radius: 26)
+                    .surfaceCard(padding: 18, radius: 16, shadow: false)
 
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(title: "没带作业？试试示例", subtitle: "3 道数学题，其中 2 道故意做错，体验批改与错题收录。")
-                        PrimaryButton("用示例作业试试", icon: "sparkles", kind: .soft, testID: "homework.sample") {
+                        PrimaryButton("用示例作业试试", icon: "doc.text", kind: .soft, testID: "homework.sample") {
                             loadSample()
                         }
                     }
@@ -315,7 +330,7 @@ struct HomeworkFlowView: View {
                         tone: .info
                     )
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("科目")
                             .font(.app(.subheadline, weight: .semibold))
                             .foregroundStyle(AppTheme.ink)
@@ -349,15 +364,18 @@ struct HomeworkFlowView: View {
                         draft.items.append(HomeworkItemDraft())
                     } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.system(size: 15, weight: .semibold))
+                            Image(systemName: "plus")
+                                .font(.system(size: 14, weight: .bold))
                             Text("添加一题")
                                 .font(.app(.subheadline, weight: .semibold))
                         }
                         .foregroundStyle(AppTheme.brand)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(AppTheme.brand.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                        )
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(PressableStyle(scale: 0.98))
                     .accessibilityIdentifier("homework.addItem")
@@ -426,32 +444,50 @@ struct HomeworkFlowView: View {
             )
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(alignment: .top, spacing: 12) {
-                            ResultMedal(
-                                icon: incorrectCount == 0 && ungradedCount == 0 && reviewCount == 0 ? "checkmark" : "checkmark.seal.fill",
-                                tint: AppTheme.brand,
-                                soft: AppTheme.brandSoft,
-                                size: 62
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 12) {
+                            CorrectionStamp(
+                                text: incorrectCount == 0 && ungradedCount == 0 && reviewCount == 0 ? "全对" : "批改完成",
+                                tint: incorrectCount == 0 && ungradedCount == 0 && reviewCount == 0 ? AppTheme.success : AppTheme.brand,
+                                background: incorrectCount == 0 && ungradedCount == 0 && reviewCount == 0 ? AppTheme.successSoft : AppTheme.brandSoft
                             )
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("批改完成")
-                                    .font(.app(.caption, weight: .semibold))
-                                    .foregroundStyle(AppTheme.inkSecondary)
-                                Text(scoreHeadline)
-                                    .font(.app(.title3, weight: .heavy))
-                                    .foregroundStyle(AppTheme.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .accessibilityIdentifier("homework.score")
-                                Text(scoreDetailText)
-                                    .font(.app(.footnote))
-                                    .foregroundStyle(AppTheme.inkSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                            Text("\(draft.subject.displayName) · 共 \(results.count) 题")
+                                .font(.app(.footnote, weight: .medium))
+                                .foregroundStyle(AppTheme.inkSecondary)
                             Spacer(minLength: 0)
                         }
+                        Text(scoreHeadline)
+                            .font(.display(.title, weight: .bold))
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("homework.score")
+                        Text(scoreDetailText)
+                            .font(.app(.footnote))
+                            .foregroundStyle(AppTheme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Hairline()
+                        HStack(spacing: 12) {
+                            StatCell(value: "\(correctCount)", label: "答对", tint: AppTheme.success)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            StatCell(value: "\(incorrectCount)", label: "需订正", tint: AppTheme.coralInk)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if reviewCount > 0 {
+                                StatCell(value: "\(reviewCount)", label: "需自查")
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            if ungradedCount > 0 {
+                                StatCell(value: "\(ungradedCount)", label: "未批改")
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
                     }
-                    .surfaceCard(padding: 18, radius: 26, fill: AppTheme.brandSoft)
+                    .surfaceCard(padding: 18, radius: 16, fill: AppTheme.card, shadow: false)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(AppTheme.brand)
+                            .frame(height: 4)
+                            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 16, topTrailingRadius: 16))
+                    }
 
                     if incorrectCount > 0 {
                         InlineNotice(
@@ -520,25 +556,21 @@ struct HomeworkFlowView: View {
     private func resultCard(_ result: HomeworkResult, index: Int) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                ZStack {
-                    Circle()
-                        .fill(result.verdict.soft)
-                        .frame(width: 34, height: 34)
-                    Text("\(index + 1)")
-                        .font(.app(.footnote, weight: .heavy))
-                        .foregroundStyle(result.verdict.tint)
-                }
+                Text(String(format: "%02d", index + 1))
+                    .font(.display(.caption, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(result.verdict.tint)
                 Text("第 \(index + 1) 题")
-                    .font(.app(.subheadline, weight: .bold))
+                    .font(.display(.subheadline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Spacer(minLength: 4)
-                Pill(text: result.verdict.title, icon: result.verdict.icon, foreground: AppTheme.ink, background: result.verdict.soft)
+                CorrectionStamp(text: result.verdict.title, tint: result.verdict.tint, background: result.verdict.soft)
             }
 
             Text(result.stem)
-                .font(.app(.subheadline, weight: .semibold))
+                .font(.display(.body, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
-                .lineSpacing(2)
+                .lineSpacing(3)
                 .lineLimit(4)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -551,7 +583,7 @@ struct HomeworkFlowView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
 
             if let errorType = result.errorType {
@@ -609,7 +641,7 @@ struct HomeworkFlowView: View {
                 .font(.app(.caption2, weight: .medium))
                 .foregroundStyle(AppTheme.inkSecondary)
         }
-        .surfaceCard(padding: 16, radius: 22)
+        .notebookCard(padding: 16, radius: 14, margin: result.verdict.tint)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("homework.result.\(index)")
     }
@@ -909,11 +941,15 @@ private struct HomeworkItemEditor: View {
     let onDelete: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
+                Text(String(format: "%02d", index + 1))
+                    .font(.display(.caption, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(AppTheme.brand)
                 Text("第 \(index + 1) 题")
                     .font(.app(.subheadline, weight: .bold))
-                    .foregroundStyle(AppTheme.brand)
+                    .foregroundStyle(AppTheme.ink)
                 Spacer(minLength: 4)
                 if canDelete {
                     Button(role: .destructive) {
@@ -923,13 +959,13 @@ private struct HomeworkItemEditor: View {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(AppTheme.coral)
                             .frame(width: 44, height: 44)
-                            .background(AppTheme.coralSoft, in: Circle())
-                            .contentShape(Circle())
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PressableStyle(scale: 0.92))
                     .accessibilityLabel("删除第 \(index + 1) 题")
                 }
             }
+            .frame(minHeight: canDelete ? 36 : 20)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("题目")
@@ -954,8 +990,8 @@ private struct HomeworkItemEditor: View {
                         .accessibilityIdentifier("homework.stem.\(index)")
                         .accessibilityLabel("第 \(index + 1) 题题目")
                 }
-                .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
+                .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -969,12 +1005,12 @@ private struct HomeworkItemEditor: View {
                     .textInputAutocapitalization(.never)
                     .padding(.horizontal, 12)
                     .frame(height: 46)
-                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
+                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
                     .accessibilityIdentifier("homework.answer.\(index)")
                     .accessibilityLabel("第 \(index + 1) 题我的答案")
             }
         }
-        .surfaceCard(padding: 16, radius: 22)
+        .surfaceCard(padding: 14, radius: 14, shadow: false)
     }
 }

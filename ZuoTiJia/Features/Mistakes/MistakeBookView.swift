@@ -86,8 +86,8 @@ struct MistakeBookView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         header
-                        statsRow
-                        filterRow
+                        statsLedger
+                        filterTabs
                         if !allEntities.isEmpty {
                             searchField
                             subjectRow
@@ -95,8 +95,8 @@ struct MistakeBookView: View {
                         content
                     }
                     .padding(.horizontal, AppTheme.horizontalPadding)
-                    .padding(.top, 8)
-                    .padding(.bottom, 32)
+                    .padding(.top, 10)
+                    .padding(.bottom, 36)
                 }
                 .scrollIndicators(.hidden)
             }
@@ -110,13 +110,13 @@ struct MistakeBookView: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("错题本")
-                    .font(.app(.largeTitle, weight: .heavy))
+                    .font(.display(.largeTitle, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text(allEntities.isEmpty ? "错题会自动收进来，不用手抄。" : "共 \(allEntities.count) 道 · 待复习 \(dueCount) 道")
-                    .font(.app(.subheadline, weight: .medium))
+                    .font(.app(.footnote, weight: .medium))
                     .foregroundStyle(AppTheme.inkSecondary)
                     .accessibilityIdentifier("mistakes.subtitle")
             }
@@ -127,15 +127,15 @@ struct MistakeBookView: View {
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.system(size: 11, weight: .bold))
                         Text("复习 \(dueCount)")
                             .font(.app(.footnote, weight: .bold))
                     }
                     .foregroundStyle(AppTheme.onBrand)
-                    .padding(.horizontal, 13)
-                    .frame(height: 44)
-                    .background(AppTheme.brandFill, in: Capsule())
-                    .contentShape(Capsule())
+                    .padding(.horizontal, 12)
+                    .frame(height: 40)
+                    .background(AppTheme.brandFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle(scale: 0.95))
                 .accessibilityLabel("开始复习 \(dueCount) 道到期错题")
@@ -144,64 +144,65 @@ struct MistakeBookView: View {
         }
     }
 
-    // MARK: - Stats
+    // MARK: - Stats ledger
 
-    private var statsRow: some View {
-        HStack(spacing: 10) {
-            statButton(title: "待复习", count: dueCount, icon: "clock.fill", tint: AppTheme.sunInk, soft: AppTheme.sunSoft, target: .due, testID: "mistakes.stat.due")
-            statButton(title: "复习中", count: reviewingCount, icon: "arrow.triangle.2.circlepath", tint: AppTheme.sky, soft: AppTheme.skySoft, target: .reviewing, testID: "mistakes.stat.reviewing")
-            statButton(title: "已掌握", count: masteredCount, icon: "checkmark.seal.fill", tint: AppTheme.brand, soft: AppTheme.brandSoft, target: .mastered, testID: "mistakes.stat.mastered")
+    private var statsLedger: some View {
+        HStack(spacing: 0) {
+            statButton(title: "待复习", count: dueCount, target: .due, tint: AppTheme.sunInk, testID: "mistakes.stat.due")
+            Hairline(vertical: true)
+            statButton(title: "复习中", count: reviewingCount, target: .reviewing, tint: AppTheme.sky, testID: "mistakes.stat.reviewing")
+            Hairline(vertical: true)
+            statButton(title: "已掌握", count: masteredCount, target: .mastered, tint: AppTheme.brand, testID: "mistakes.stat.mastered")
         }
+        .frame(height: 78)
+        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(AppTheme.stroke, lineWidth: 1)
+        )
     }
 
-    private func statButton(title: String, count: Int, icon: String, tint: Color, soft: Color, target: MistakeFilter, testID: String) -> some View {
-        Button {
+    private func statButton(title: String, count: Int, target: MistakeFilter, tint: Color, testID: String) -> some View {
+        let selected = filter == target
+        return Button {
             withAnimation(.snappy(duration: 0.2)) {
                 filter = target
             }
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: icon)
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(tint)
-                        .frame(width: 30, height: 30)
-                        .background(soft, in: Circle())
-                    Spacer(minLength: 2)
-                    if filter == target {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(AppTheme.brand)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(count)")
+                        .font(.display(.title2, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(selected ? tint : AppTheme.ink)
+                    if selected {
+                        Circle()
+                            .fill(tint)
+                            .frame(width: 5, height: 5)
                     }
                 }
-                Text("\(count)")
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppTheme.ink)
                 Text(title)
-                    .font(.app(.caption, weight: .semibold))
-                    .foregroundStyle(AppTheme.inkSecondary)
+                    .font(.app(.caption, weight: selected ? .bold : .medium))
+                    .foregroundStyle(selected ? AppTheme.ink : AppTheme.inkSecondary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(filter == target ? AppTheme.brand : AppTheme.stroke.opacity(0.9), lineWidth: filter == target ? 1.6 : 1)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(.horizontal, 14)
+            .background(selected ? tint.opacity(0.08) : Color.clear)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PressableStyle(scale: 0.97))
+        .buttonStyle(PressableStyle(scale: 0.98))
         .accessibilityLabel("\(title) \(count) 道")
-        .accessibilityAddTraits(filter == target ? .isSelected : [])
+        .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier(testID)
     }
 
-    private var filterRow: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
+    private var filterTabs: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 22) {
                 ForEach(MistakeFilter.allCases) { item in
-                    SelectableChip(
+                    PaperTab(
                         title: item.title,
+                        count: count(for: item),
                         isSelected: filter == item,
                         testID: "mistakes.filter.\(item.rawValue)"
                     ) {
@@ -210,10 +211,19 @@ struct MistakeBookView: View {
                         }
                     }
                 }
+                Spacer(minLength: 0)
             }
-            .padding(.vertical, 2)
+            Hairline()
         }
-        .scrollIndicators(.hidden)
+    }
+
+    private func count(for item: MistakeFilter) -> Int? {
+        switch item {
+        case .all: allEntities.count
+        case .due: dueCount
+        case .reviewing: reviewingCount
+        case .mastered: masteredCount
+        }
     }
 
     private var searchField: some View {
@@ -240,10 +250,13 @@ struct MistakeBookView: View {
                 .accessibilityLabel("清空搜索")
             }
         }
-        .padding(.horizontal, 14)
-        .frame(height: 46)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(AppTheme.stroke, lineWidth: 1))
+        .padding(.horizontal, 12)
+        .frame(height: 44)
+        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(AppTheme.stroke, lineWidth: 1)
+        )
     }
 
     private var subjectRow: some View {
@@ -276,14 +289,14 @@ struct MistakeBookView: View {
     private var content: some View {
         if allEntities.isEmpty {
             EmptyStateView(
-                icon: "book.closed.fill",
+                icon: "book.closed",
                 title: "还没有错题",
                 message: "答错的题会自动收进来，标好错因，过几天再提醒你重做。先去问一道题吧。",
                 actionTitle: "去答疑",
                 action: { app.startTutor() },
                 testID: "mistakes.emptyTutor"
             )
-            .surfaceCard(padding: 6, radius: 26)
+            .surfaceCard(padding: 6, radius: 16, shadow: false)
             .padding(.top, 4)
         } else if filteredEntities.isEmpty {
             EmptyStateView(
@@ -294,10 +307,10 @@ struct MistakeBookView: View {
                 action: resetFilters,
                 testID: "mistakes.clearFilters"
             )
-            .surfaceCard(padding: 6, radius: 26)
+            .surfaceCard(padding: 6, radius: 16, shadow: false)
             .padding(.top, 4)
         } else {
-            LazyVStack(spacing: 12) {
+            LazyVStack(spacing: 10) {
                 ForEach(filteredEntities) { entity in
                     NavigationLink(value: MistakeRoute(progressID: entity.id)) {
                         MistakeCard(entity: entity, now: now)
@@ -335,8 +348,8 @@ struct MistakeCard: View {
     }
 
     private var statusColor: Color {
-        if isDue { return AppTheme.sunInk }
-        if entity.status == .mastered { return AppTheme.brand }
+        if isDue { return AppTheme.coral }
+        if entity.status == .mastered { return AppTheme.success }
         return AppTheme.inkSecondary
     }
 
@@ -350,16 +363,16 @@ struct MistakeCard: View {
                 Spacer(minLength: 4)
                 Text(entity.status.displayName)
                     .font(.app(.caption, weight: .semibold))
-                    .foregroundStyle(entity.status == .mastered ? AppTheme.brand : AppTheme.inkSecondary)
+                    .foregroundStyle(entity.status == .mastered ? AppTheme.success : AppTheme.inkSecondary)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(AppTheme.inkTertiary)
             }
 
             Text(entity.question?.stem ?? "题目内容暂不可用")
-                .font(.app(.subheadline, weight: .semibold))
+                .font(.display(.subheadline, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
-                .lineSpacing(2)
+                .lineSpacing(3)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -367,20 +380,20 @@ struct MistakeCard: View {
             HStack(spacing: 8) {
                 ProgressDots(
                     filled: min(entity.correctStreak, 3),
-                    tint: entity.status == .mastered ? AppTheme.brand : AppTheme.sky
+                    tint: entity.status == .mastered ? AppTheme.success : AppTheme.brand
                 )
                 Spacer(minLength: 4)
                 HStack(spacing: 4) {
-                    Image(systemName: isDue ? "clock.fill" : (entity.status == .mastered ? "checkmark.seal.fill" : "calendar"))
-                        .font(.system(size: 10, weight: .semibold))
+                    Image(systemName: isDue ? "clock" : (entity.status == .mastered ? "checkmark.seal" : "calendar"))
+                        .font(.system(size: 10, weight: .bold))
                     Text(statusText)
                         .font(.app(.caption, weight: .semibold))
                 }
                 .foregroundStyle(statusColor)
             }
         }
-        .surfaceCard(padding: 16, radius: 22)
-        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .notebookCard(padding: 15, radius: 14, margin: entity.subject.tint)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(entity.subject.displayName)，\(entity.errorType?.displayName ?? "未归因")，\(entity.question?.stem ?? "")，\(statusText)")
     }

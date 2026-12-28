@@ -165,12 +165,13 @@ protocol TutorAIProviding: Sendable {
 
 ## 7. 设计系统与无障碍
 
-- `Theme.swift` 定义动态颜色（`UIColor` trait 闭包）、主题渐变、圆角、字号助手、学科与错因色板、日期/时长格式化；
-- `Components.swift` 提供 `AppBackground`、`PrimaryButton`、`IconButton`、`surfaceCard`、`Pill`、`SelectableChip`、`SubjectBadge`、`ErrorTypeBadge`、`FlowLayout`、`ProgressRing`、`InlineNotice`、`EmptyStateView`、`TopBar`、`ResultMedal`；
-- 正文与背景组合均按 WCAG AA 4.5:1 选色；小字号品牌文字改用更深的 `brandInk`；Hero 渐变加深，半透明胶囊改用黑色透明底，确保白字对比度；
+- **设计语言「现代练习册」**：`Theme.swift` 定义纸白画布 `canvas`、墨蓝正文 `ink`、钴蓝 `brand`、朱红批改 `coral`、荧光笔黄 `highlighter` 与深墨蓝 Hero 渐变，颜色成对提供浅色/深色值；字号助手拆分为 `.app`（无衬线正文/控件）与 `.display`（衬线标题/数字），移除了圆体。
+- `Components.swift` 提供 `AppBackground`（淡横线 + 朱红页边线）、`SquareGrid`、`HeroContours`、`PrimaryButton`、`IconButton`（扁平 44pt）、`surfaceCard`、`notebookCard`（左侧学科色页边线的活页卡片）、`PaperTab`（下划线页签）、`MeterBar`、`StatCell`、`Pill`、`SelectableChip`、`SubjectBadge`、`ErrorTypeBadge`、`FlowLayout`、`ProgressRing`、`InlineNotice`、`EmptyStateView`、`TopBar`、`ResultMedal`、`CorrectionStamp`（朱批印章）、`PageHeader`、`Eyebrow`、`Hairline` 与 `highlightedText`。
+- 卡片统一 14–18pt 圆角、1px 墨线描边、极轻阴影；结果用带文字的 `CorrectionStamp`，不依赖颜色单独传达对错；正文与背景组合均按 WCAG AA 4.5:1 选色（`inkTertiary` 也保持 ≥ 4.5:1）。
 - 触控目标统一 ≥ 44pt（返回、关闭、分享、清空、删除、筛选等全部 44pt 起）；
-- 装饰性引导插图对辅助技术隐藏；进度点提供文字替代；结果与错题卡片合并语义标签；图表带可读的 accessibilityLabel；
+- 装饰性元素对辅助技术隐藏；进度点提供文字替代；结果与错题卡片合并语义标签；图表带可读的 accessibilityLabel；
 - XCUITest `performAccessibilityAudit`：引导页**全项通过**；首页严格通过点击区域与描述充分性审计（首页的对比度/超大字号受 iOS 26/27 悬浮玻璃标签栏遮挡影响，不纳入自动断言，由色板计算与人工截图覆盖）。
+- App 图标、`AccentColor`、`LaunchBackground` 同步到新色板（墨蓝方格底 + 活页题卡 + 钴蓝对勾）。
 
 ## 8. 构建与工程管理
 

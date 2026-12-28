@@ -54,7 +54,7 @@ struct ReportView: View {
                 action: { app.startTutor() },
                 testID: "report.emptyTutor"
             )
-            .surfaceCard(padding: 6, radius: 28)
+            .surfaceCard(padding: 6, radius: 16, shadow: false)
 
             NavigationLink {
                 ParentReportView()
@@ -70,7 +70,7 @@ struct ReportView: View {
     }
 
     private func reportContent(_ report: WeeklyReport) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 18) {
             summaryCard(report)
             rhythmCard(report)
             errorCard(report)
@@ -85,7 +85,7 @@ struct ReportView: View {
             .buttonStyle(PressableStyle(scale: 0.985))
             .accessibilityIdentifier("report.parent")
 
-            Label("报告在本机根据学习记录生成 · 数据只存在你的设备上", systemImage: "lock.fill")
+            Label("报告在本机根据学习记录生成 · 数据只存在你的设备上", systemImage: "lock")
                 .font(.app(.caption))
                 .foregroundStyle(AppTheme.inkSecondary)
                 .frame(maxWidth: .infinity)
@@ -98,15 +98,15 @@ struct ReportView: View {
 
     private func summaryCard(_ report: WeeklyReport) -> some View {
         VStack(alignment: .leading, spacing: 16) {
+            Eyebrow(text: "近 7 天学习概览")
             HStack(alignment: .center, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Pill(text: "近 7 天学习概览", icon: "calendar", foreground: AppTheme.ink, background: AppTheme.canvas)
+                VStack(alignment: .leading, spacing: 4) {
                     Text("本周正确率")
                         .font(.app(.subheadline, weight: .medium))
                         .foregroundStyle(AppTheme.inkSecondary)
-                        .padding(.top, 2)
                     Text("\(report.accuracyPercent)%")
-                        .font(.system(size: 44, weight: .heavy, design: .rounded))
+                        .font(.display(.largeTitle, weight: .bold))
+                        .monospacedDigit()
                         .foregroundStyle(AppTheme.ink)
                         .minimumScaleFactor(0.7)
                         .lineLimit(1)
@@ -120,14 +120,15 @@ struct ReportView: View {
                 Spacer(minLength: 4)
                 ProgressRing(
                     progress: report.accuracy,
-                    size: 102,
-                    lineWidth: 11,
-                    tint: AppTheme.brand,
-                    trackColor: AppTheme.stroke.opacity(0.55)
+                    size: 98,
+                    lineWidth: 8,
+                    tint: AppTheme.brandFill,
+                    trackColor: AppTheme.divider
                 ) {
                     VStack(spacing: 0) {
                         Text("\(report.totalMinutes)")
-                            .font(.system(size: 25, weight: .heavy, design: .rounded))
+                            .font(.display(.title2, weight: .bold))
+                            .monospacedDigit()
                             .foregroundStyle(AppTheme.ink)
                         Text("分钟")
                             .font(.app(.caption2, weight: .medium))
@@ -137,45 +138,26 @@ struct ReportView: View {
                 .accessibilityLabel("近 7 天学习 \(report.totalMinutes) 分钟，正确率 \(report.accuracyPercent)%")
             }
 
-            Divider().overlay(AppTheme.divider)
+            Hairline()
 
             HStack(spacing: 0) {
-                metric(value: "\(report.totalAttempts)", unit: "题", label: "完成练习", testID: "report.totalAttempts")
-                metricDivider
-                metric(value: "\(report.streakDays)", unit: "天", label: "连续学习", testID: "report.streak")
-                metricDivider
-                metric(value: "\(report.masteredCount)", unit: "道", label: "已掌握错题", testID: "report.mastered")
+                StatCell(value: "\(report.totalAttempts)", label: "完成练习", unit: "题")
+                    .accessibilityIdentifier("report.totalAttempts")
+                Hairline(vertical: true).frame(height: 34).padding(.horizontal, 10)
+                StatCell(value: "\(report.streakDays)", label: "连续学习", unit: "天")
+                    .accessibilityIdentifier("report.streak")
+                Hairline(vertical: true).frame(height: 34).padding(.horizontal, 10)
+                StatCell(value: "\(report.masteredCount)", label: "已掌握错题", unit: "道")
+                    .accessibilityIdentifier("report.mastered")
             }
         }
-        .surfaceCard(padding: 20, radius: 28)
-    }
-
-    private func metric(value: String, unit: String, label: String, testID: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(value)
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppTheme.ink)
-                Text(unit)
-                    .font(.app(.caption, weight: .semibold))
-                    .foregroundStyle(AppTheme.inkSecondary)
-            }
-            Text(label)
-                .font(.app(.caption))
-                .foregroundStyle(AppTheme.inkSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+        .surfaceCard(padding: 20, radius: 18, shadow: false)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(AppTheme.brand)
+                .frame(height: 4)
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 18, topTrailingRadius: 18))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(testID)
-    }
-
-    private var metricDivider: some View {
-        Rectangle()
-            .fill(AppTheme.divider)
-            .frame(width: 1, height: 34)
-            .padding(.horizontal, 10)
     }
 
     private func rhythmCard(_ report: WeeklyReport) -> some View {
@@ -188,7 +170,7 @@ struct ReportView: View {
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("学习节奏")
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("每天的学习时长（分钟）")
                     .font(.app(.caption))
@@ -199,8 +181,8 @@ struct ReportView: View {
                     x: .value("日期", day.date, unit: .day),
                     y: .value("分钟", day.minutes)
                 )
-                .foregroundStyle(Calendar.current.isDate(day.date, inSameDayAs: todayStart) ? AppTheme.brand : AppTheme.brand.opacity(0.38))
-                .cornerRadius(6)
+                .foregroundStyle(Calendar.current.isDate(day.date, inSameDayAs: todayStart) ? AppTheme.brandFill : AppTheme.brandFill.opacity(0.3))
+                .cornerRadius(2)
             }
             .chartXScale(domain: domainStart...domainEnd)
             .chartYAxis {
@@ -224,7 +206,7 @@ struct ReportView: View {
             .accessibilityLabel("最近 7 天学习时长：\(summary)")
             .accessibilityIdentifier("report.rhythmChart")
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .surfaceCard(padding: 18, radius: 16, shadow: false)
     }
 
     private func errorCard(_ report: WeeklyReport) -> some View {
@@ -232,7 +214,7 @@ struct ReportView: View {
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("错因分布")
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("当前还没掌握的错题，主要卡在哪里")
                     .font(.app(.caption))
@@ -240,8 +222,8 @@ struct ReportView: View {
             }
             if report.errorDistribution.isEmpty {
                 HStack(spacing: 10) {
-                    Image(systemName: "checkmark.seal.fill")
-                        .foregroundStyle(AppTheme.brand)
+                    Image(systemName: "checkmark.seal")
+                        .foregroundStyle(AppTheme.success)
                     Text("当前没有待巩固的错题。新的错因会在你做错题目后自动统计。")
                         .font(.app(.footnote))
                         .foregroundStyle(AppTheme.inkSecondary)
@@ -249,24 +231,25 @@ struct ReportView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(12)
-                .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(AppTheme.successSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             } else {
                 HStack(alignment: .center, spacing: 16) {
                     Chart(report.errorDistribution) { item in
                         SectorMark(
                             angle: .value("错题数", item.count),
-                            innerRadius: .ratio(0.62),
-                            angularInset: 2
+                            innerRadius: .ratio(0.64),
+                            angularInset: 1.5
                         )
-                        .cornerRadius(4)
+                        .cornerRadius(2)
                         .foregroundStyle(item.errorType.tint)
                     }
-                    .frame(width: 128, height: 128)
+                    .frame(width: 124, height: 124)
                     .chartLegend(.hidden)
                     .overlay {
                         VStack(spacing: 0) {
                             Text("\(total)")
-                                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                                .font(.display(.title2, weight: .bold))
+                                .monospacedDigit()
                                 .foregroundStyle(AppTheme.ink)
                             Text("道错题")
                                 .font(.app(.caption2, weight: .medium))
@@ -276,10 +259,10 @@ struct ReportView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(report.errorDistribution.map { "\($0.errorType.displayName) \($0.count) 道" }.joined(separator: "，"))
 
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 9) {
                         ForEach(report.errorDistribution.prefix(5)) { item in
                             HStack(spacing: 7) {
-                                Circle()
+                                RoundedRectangle(cornerRadius: 1)
                                     .fill(item.errorType.tint)
                                     .frame(width: 8, height: 8)
                                 Text(item.errorType.displayName)
@@ -297,14 +280,14 @@ struct ReportView: View {
                 }
             }
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .surfaceCard(padding: 18, radius: 16, shadow: false)
     }
 
     private func subjectCard(_ report: WeeklyReport) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("学科掌握")
-                    .font(.app(.headline, weight: .bold))
+                    .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("近 7 天各学科的正确率与学习时长")
                     .font(.app(.caption))
@@ -326,48 +309,33 @@ struct ReportView: View {
                                 .foregroundStyle(AppTheme.inkSecondary)
                             Text(AppFormat.percent(stat.accuracy))
                                 .font(.app(.subheadline, weight: .bold))
+                                .monospacedDigit()
                                 .foregroundStyle(AppTheme.ink)
                         }
-                        GeometryReader { proxy in
-                            ZStack(alignment: .leading) {
-                                Capsule()
-                                    .fill(AppTheme.canvas)
-                                Capsule()
-                                    .fill(stat.subject.tint)
-                                    .frame(width: max(10, proxy.size.width * stat.accuracy))
-                            }
-                        }
-                        .frame(height: 8)
-                        .accessibilityHidden(true)
+                        MeterBar(progress: stat.accuracy, tint: stat.subject.tint, height: 6)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(stat.subject.displayName)，做对 \(stat.correct) 题，共 \(stat.attempts) 题，正确率 \(AppFormat.percent(stat.accuracy))，用时 \(stat.minutes) 分钟")
                     if index < shown.count - 1 {
-                        Divider().overlay(AppTheme.divider)
+                        Hairline()
                     }
                 }
             }
         }
-        .surfaceCard(padding: 18, radius: 24)
+        .surfaceCard(padding: 18, radius: 16, shadow: false)
     }
 
     private func insightCard(_ report: WeeklyReport) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(AppTheme.brand)
-                Text("本周小结")
-                    .font(.app(.headline, weight: .bold))
-                    .foregroundStyle(AppTheme.ink)
-            }
+            Eyebrow(text: "本周小结", tint: AppTheme.brand)
             Text(report.insight)
-                .font(.app(.body, weight: .medium))
+                .font(.display(.body, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
-                .lineSpacing(3)
+                .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("report.insight")
             if !report.weakKnowledgePoints.isEmpty {
+                Hairline()
                 FlowLayout(spacing: 8, lineSpacing: 8) {
                     ForEach(report.weakKnowledgePoints.prefix(5)) { point in
                         Pill(text: "\(point.name) · \(point.count) 次", icon: "target", foreground: AppTheme.ink, background: AppTheme.card)
@@ -375,22 +343,19 @@ struct ReportView: View {
                 }
             }
         }
-        .surfaceCard(padding: 18, radius: 24, fill: AppTheme.brandSoft)
+        .surfaceCard(padding: 18, radius: 16, fill: AppTheme.brandSoft.opacity(0.7), shadow: false)
     }
 
     private var parentReportRow: some View {
         HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(AppTheme.skySoft)
-                    .frame(width: 44, height: 44)
-                Image(systemName: "person.2.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(AppTheme.sky)
-            }
+            Image(systemName: "person.2")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(AppTheme.sky)
+                .frame(width: 38, height: 38)
+                .background(AppTheme.skySoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text("家长周报")
-                    .font(.app(.subheadline, weight: .bold))
+                    .font(.display(.subheadline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("一页看懂本周学习情况，方便分享给爸妈")
                     .font(.app(.footnote))
@@ -403,11 +368,8 @@ struct ReportView: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(AppTheme.inkTertiary)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.stroke.opacity(0.9), lineWidth: 1))
-        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .surfaceCard(padding: 14, radius: 14, shadow: false)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: - Sharing
@@ -451,12 +413,10 @@ struct ReportView: View {
 
     private var shareIcon: some View {
         Image(systemName: "square.and.arrow.up")
-            .font(.system(size: 15, weight: .bold))
+            .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(AppTheme.ink)
             .frame(width: 44, height: 44)
-            .background(AppTheme.card, in: Circle())
-            .overlay(Circle().strokeBorder(AppTheme.stroke, lineWidth: 1))
-            .contentShape(Circle())
+            .contentShape(Rectangle())
     }
 
     @MainActor
@@ -493,60 +453,48 @@ struct ReportShareCard: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             AppTheme.heroGradient
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [Color(red: 1.0, green: 0.78, blue: 0.43).opacity(0.45), .clear],
-                        center: .center,
-                        startRadius: 2,
-                        endRadius: 150
-                    )
-                )
-                .frame(width: 320, height: 320)
-                .offset(x: 250, y: -110)
-            Circle()
-                .stroke(Color.white.opacity(0.10), lineWidth: 1)
-                .frame(width: 280, height: 280)
-                .offset(x: 230, y: -60)
-            Circle()
-                .stroke(Color.white.opacity(0.07), lineWidth: 1)
-                .frame(width: 390, height: 390)
-                .offset(x: 230, y: -60)
+            SquareGrid(spacing: 24, color: Color.white.opacity(0.05))
+            Capsule()
+                .fill(AppTheme.highlighter.opacity(0.18))
+                .frame(width: 260, height: 46)
+                .rotationEffect(.degrees(-16))
+                .offset(x: 190, y: -8)
 
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 8) {
                     BrandMark(size: 30)
                     Text("做题家 · 学习周报")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .font(.system(size: 14, weight: .bold, design: .default))
                         .foregroundStyle(.white)
                     Spacer(minLength: 8)
                     Text(range)
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.88))
+                        .font(.system(size: 12, weight: .medium, design: .default))
+                        .foregroundStyle(.white.opacity(0.86))
                 }
 
                 Text("这一周，\n又弄懂了一些。")
-                    .font(.system(size: 29, weight: .heavy, design: .rounded))
+                    .font(.system(size: 30, weight: .bold, design: .serif))
                     .foregroundStyle(.white)
-                    .lineSpacing(2)
+                    .lineSpacing(3)
 
                 HStack(alignment: .lastTextBaseline, spacing: 8) {
                     Text("\(report.accuracyPercent)%")
-                        .font(.system(size: 48, weight: .heavy, design: .rounded))
-                        .foregroundStyle(.white)
+                        .font(.system(size: 48, weight: .bold, design: .serif))
+                        .monospacedDigit()
+                        .foregroundStyle(AppTheme.highlighter)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("本周正确率")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.9))
                         Text("学习 \(report.totalMinutes) 分钟")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.88))
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.84))
                     }
                     .padding(.bottom, 8)
                 }
 
                 Rectangle()
-                    .fill(Color.white.opacity(0.18))
+                    .fill(Color.white.opacity(0.16))
                     .frame(height: 1)
 
                 HStack(spacing: 0) {
@@ -559,30 +507,34 @@ struct ReportShareCard: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("本周小结")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(red: 1.0, green: 0.84, blue: 0.58))
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(AppTheme.highlighter)
                     Text(report.insight)
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.white)
                         .lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.black.opacity(0.18), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+                .background(Color.black.opacity(0.18), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                )
 
                 HStack(spacing: 6) {
                     Text("把不会的，练成会的。")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.92))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.9))
                     Spacer(minLength: 4)
                     Image(systemName: "lock.fill")
                         .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.82))
+                        .foregroundStyle(.white.opacity(0.78))
                     Text("本地生成")
-                        .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.86))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.82))
                 }
             }
             .padding(24)
@@ -594,18 +546,19 @@ struct ReportShareCard: View {
     private func shareStat(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(value)
-                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                .font(.system(size: 24, weight: .bold, design: .serif))
+                .monospacedDigit()
                 .foregroundStyle(.white)
             Text(label)
-                .font(.system(size: 11, weight: .medium, design: .rounded))
-                .foregroundStyle(.white.opacity(0.88))
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.white.opacity(0.84))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var shareDivider: some View {
         Rectangle()
-            .fill(Color.white.opacity(0.18))
+            .fill(Color.white.opacity(0.16))
             .frame(width: 1, height: 32)
             .padding(.horizontal, 8)
     }
