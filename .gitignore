@@ -27,3 +27,6 @@ Secrets.xcconfig
 # Generated test artifacts
 .artifacts/
 coverage/
+
+# Local secrets (e.g. .secrets/deepseek.key) — never commit
+.secrets/

@@ -7,20 +7,15 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  core:
-    name: Core engine tests (macOS)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run ZuoTiJiaCore tests
-        run: swift test --package-path Packages/ZuoTiJiaCore
-
-  ios:
-    name: iOS build & unit tests
-    runs-on: macos-latest
+  ci:
+    name: Core + iOS build & unit tests
+    # macOS arm64 hosted runners are capacity-constrained; use the Intel macOS 15 image for a single job
+    # so we only need one runner acquisition and both Core and iOS checks always run together.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +25,13 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build for iOS Simulator
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Run ZuoTiJiaCore tests
+        run: swift test --package-path Packages/ZuoTiJiaCore
+
+      - name: Build app for iOS Simulator
         run: |
           xcodebuild \
             -project ZuoTiJia.xcodeproj \
@@ -41,6 +42,7 @@ jobs:
 
       - name: Run app unit tests when an iPhone simulator runtime is available
         run: |
+          set -o pipefail
           UDID=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [^(]*\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}' || true)
           if [ -z "$UDID" ]; then
             echo "No available iPhone simulator runtime on this runner; skipping app unit tests."

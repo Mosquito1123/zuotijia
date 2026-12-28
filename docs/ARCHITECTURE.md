@@ -178,4 +178,7 @@ protocol TutorAIProviding: Sendable {
 - 三个 target：`ZuoTiJia`、`ZuoTiJiaTests`（单元测试，host app 为 ZuoTiJia）、`ZuoTiJiaUITests`；
 - 两个 scheme：`ZuoTiJia`（App + 单元/UI 测试）与 `ZuoTiJia-Unit`（仅 App + 单元测试，供 CI 使用）；
 - 无第三方运行时依赖，仅依赖系统框架与本地 `ZuoTiJiaCore` 包；
+- `Support/Info.plist` 开启 `NSAllowsLocalNetworking`，仅用于本机 mock LLM / 本地代理调试；公网 AI 仍强制 HTTPS。`scripts/mock_llm_server.py` 是仅用于测试的本地 OpenAI 兼容 mock 服务，不会打包进 App；
+- UI 测试启动参数（仅由测试脚本/本地验证使用）：`-uitest-reset`（内存数据库重置）、`-uitest-disk-reset`（磁盘数据库重置）、`-uitest-disk`（复用磁盘数据库，用于强杀重启验证）、`-demo-data`、`-skip-onboarding`、`-open-tab`；Debug 构建下可用环境变量 `UITEST_AI_BASE_URL` / `DEEPSEEK_API_KEY` 注入 AI 配置，Release 构建不包含该逻辑；
+- UI 测试的 AI 闭环用本地 mock LLM 验证真实 `URLSession → OpenAICompatibleClient → UI` 链路；`LiveAITests.testLiveDeepSeekEndToEnd` 在提供真实 Key（`.secrets/deepseek.key`，已忽略）时运行；
 - 关键构建设置：`IPHONEOS_DEPLOYMENT_TARGET=17.0`、`TARGETED_DEVICE_FAMILY=1`、`SWIFT_VERSION=5.0`、`INFOPLIST_FILE=Support/Info.plist`、无签名团队，模拟器构建加 `CODE_SIGNING_ALLOWED=NO`。

@@ -77,7 +77,7 @@
 
 安全细节：
 
-- **不内置任何 API Key**，仓库里也没有密钥或证书；`.env`、`Secrets.xcconfig` 等已加入 `.gitignore`。
+- **不内置任何 API Key**，仓库里也没有密钥或证书；`.env`、`Secrets.xcconfig`、`.secrets/` 等已加入 `.gitignore`。
 - API Key 只写入本机 Keychain（`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`，不参与 iCloud 同步），不写入日志、导出文件或聊天记录。
 - 切换服务会清空草稿里的 Key，必须重新填写，避免把 A 服务的密钥误发给 B 服务。
 - 直连模式下，**题目文字、作答和追问**会发送到你配置的 AI 服务；题目图片本身不上传，只上传本机 OCR 后的文字。
@@ -118,28 +118,45 @@ xcrun llvm-cov report \
   -instr-profile=.build/out/Products/Debug/codecov/default.profdata \
   -ignore-filename-regex='Tests|\.build'
 
-# 3) App 单元测试（33 个测试；使用独立 scheme，不编译 UI 测试）
+# 3) App 单元测试（37 个测试；使用独立 scheme，不编译 UI 测试）
 xcodebuild test -project ZuoTiJia.xcodeproj -scheme ZuoTiJia-Unit \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
   -derivedDataPath .artifacts/DerivedData CODE_SIGNING_ALLOWED=NO
 
-# 4) UI 测试（核心闭环、报告、家长周报、作业批改、本地引导、无障碍审计、截图）
-xcodebuild test -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
+# 4) UI 测试：构建一次后按用例单独运行（Xcode 27 在部分运行结束后会等待 simctl 诊断较久）
+xcodebuild build-for-testing -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
+  -derivedDataPath .artifacts/DerivedData CODE_SIGNING_ALLOWED=NO
+xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
   -derivedDataPath .artifacts/DerivedData \
-  -only-testing:ZuoTiJiaUITests CODE_SIGNING_ALLOWED=NO
+  -only-testing:ZuoTiJiaUITests/ZuoTiJiaUITests/testOnboardingThenSolveWrongRedoLoop CODE_SIGNING_ALLOWED=NO
+# 相册 OCR 用例需要先把示例题图加入模拟器相册：
+xcrun simctl addmedia booted docs/samples/ocr-sample.png
+
+# 5) LLM 端到端（先用本地 mock 验证真实 URLSession 链路；真实 DeepSeek 见 docs/TESTING.md）
+python3 scripts/mock_llm_server.py --port 8765 --log .artifacts/mock_llm_requests.jsonl &
+xcodebuild test-without-building -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.0' \
+  -derivedDataPath .artifacts/DerivedData \
+  -only-testing:ZuoTiJiaUITests/LiveAITests/testMockLLMEndToEndFlow CODE_SIGNING_ALLOWED=NO
+# 真实 DeepSeek（需要你的 Key；.secrets/ 已被 .gitignore 忽略）：
+# mkdir -p .secrets && printf '%s' "$DEEPSEEK_API_KEY" > .secrets/deepseek.key && chmod 600 .secrets/deepseek.key
+# xcodebuild test-without-building ... -only-testing:ZuoTiJiaUITests/LiveAITests/testLiveDeepSeekEndToEnd
 ```
 
-实测结果（2026-12-26，iPhone 17 / iOS 27.0 模拟器，Xcode 27）：
+实测结果（2026-12-28，iPhone 17 / iOS 27.0 模拟器，Xcode 27）：
 
 | 测试层 | 结果 |
 | --- | --- |
 | `ZuoTiJiaCore` 单元测试 | **62 通过，0 失败** |
 | 核心引擎覆盖率（`llvm-cov`） | 行 **93.80%**、函数 **83.09%**、区域 **85.81%** |
-| App 单元测试 `ZuoTiJiaTests` | **33 通过，0 失败**（数据层闭环、演示数据、导出、AI 设置、解题状态机、作业拆分、本地追问） |
-| UI 测试 `ZuoTiJiaUITests` | **7 个测试通过**：引导 → 答错 → 归因 → 错题本 → 重做答对；演示数据 → 学习报告 → 家长周报；示例作业批改并自动收录 2 道错题；无 AI 时手动输入进入本地引导；生物学科专项练习两题全部答对并出现总结；引导页完整无障碍审计；首页点击区域/描述审计 |
+| App 单元测试 `ZuoTiJiaTests` | **37 通过，0 失败**（数据层闭环、演示数据、导出、AI 设置、解题状态机、作业拆分、本地追问、Vision OCR 4 项） |
+| UI 测试 `ZuoTiJiaUITests` | **13 个测试通过**：核心闭环、报告/家长周报、作业检查、本地引导、练习总结、磁盘持久化跨强杀重启、调整错因与移除错题、提醒授权与时间选择器、重置跨重启、JSON 导出与周报图片系统分享面板、**系统相册选图 → OCR → 确认 → 本地引导**、引导页完整无障碍审计、首页点击区域/描述审计 |
 | 截图 UI 测试 `ScreenshotUITests` | **3 个测试通过**，产出了 README 与 `docs/screenshots/` 中的全部截图 |
-| 构建验证 | 模拟器 Debug 构建通过；`Release` / `generic/platform=iOS` 未签名构建 **BUILD SUCCEEDED**（带签名归档与上传需你的 Apple Developer 账号） |
+| LLM 端到端 `LiveAITests` | **mock LLM 闭环通过**（真实 URLSession：读题 → 答错 → 批改归因 → 追问 → 同类变式 → 答对完成）；**真实 DeepSeek 用例跳过**：本机没有可用 Key，测试与 `.secrets/deepseek.key` 机制已就绪 |
+| 构建验证 | 模拟器 Debug 构建通过；`Release` / `generic/platform=iOS` 未签名构建 **BUILD SUCCEEDED**；带签名真机构建因 Personal Team 无已登记设备/描述文件未通过 |
+| CI | 工作流改为单个 `macos-15-intel` job 以避免 arm64 runner 排队取消；最新运行状态见 GitHub Actions |
 
 更详细的验证记录、TDD 说明与已知缺口见 [`docs/TESTING.md`](docs/TESTING.md)。
 
@@ -173,12 +190,14 @@ xcodebuild test -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 │       ├── Mistakes/              # 错题本、错题详情、调整错因
 │       ├── Report/                # 学习报告、家长周报、分享卡片
 │       └── Profile/               # 我的、学习档案、AI 设置、隐私说明、关于
-├── ZuoTiJiaTests/                 # App 单元测试（33 个）
-├── ZuoTiJiaUITests/               # XCUITest 功能测试、无障碍审计、截图测试
+├── ZuoTiJiaTests/                 # App 单元测试（37 个，含 Vision OCR 测试）
+├── ZuoTiJiaUITests/               # XCUITest 功能/持久化/分享/相册 OCR 测试、LLM 端到端、无障碍审计、截图
 ├── Support/Info.plist             # 权限文案、启动屏、竖屏 iPhone、导出合规
 ├── ZuoTiJia/Resources/PrivacyInfo.xcprivacy
-├── docs/                          # 架构、隐私政策、上架清单、测试记录、截图
-├── .github/workflows/ci.yml       # CI：核心测试 + 模拟器构建 + App 单元测试（有模拟器时）
+├── scripts/mock_llm_server.py     # 仅测试用的本地 OpenAI 兼容 mock LLM（README 端到端验证用）
+├── docs/                          # 架构、隐私政策、上架清单、测试记录、截图、OCR 示例图
+│   └── samples/ocr-sample.png     # 相册 OCR UI 测试用示例题图（simctl addmedia）
+├── .github/workflows/ci.yml       # CI：单个 macOS job 运行核心测试 + 模拟器构建 + App 单元测试（有模拟器时）
 └── .gitignore
 ```
 
@@ -203,14 +222,16 @@ xcodebuild test -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 - **面向家长**：只呈现学习行为与可执行的陪伴建议，不给孩子贴标签。
 - **无障碍**：语义色板（正文与背景对比度 ≥ 4.5:1，已通过引导页完整的 XCUITest 无障碍审计）；主要按钮 44–54pt；VoiceOver 标签、合并/忽略装饰元素；系统动画遵循“减少动态效果”偏好；首页三列 Hero 统计在超大 Dynamic Type 下会显得拥挤（见已知限制）。
 
-## 8. 已知限制（诚实边界）
+## 8. 已知限制与待完成项
 
-- **内置题库是原创示例库，不是猿辅导/作业帮量级的题库**：10 个学科共 17 道主问题 + 17 道变式；没有内置题时，离线只提供思考脚手架，不伪造标准答案。
-- **整页检查不自动识别手写答案**：OCR 负责识别题目文字并按题号拆分（题号、`（1）`、`第 3 题` 等格式），答案需要学生在确认页逐题填写；手写公式、图形题、跨栏排版识别效果有限，需要人工核对。
-- **AI 直连模式需要用户自己的 API Key 与余额**：AI 生成的讲解、批改和同类题仅供参考，可能有误；主观题批改采用“正确 / 需订正 / 需自查”的保守策略。
-- **未实现真实云端后端**：没有账号系统、CloudKit 同步、远程家长查看；家长周报通过系统分享面板手动分享。生产环境若想让所有用户免配置使用 AI，需要自建代理并替换自定义 Base URL。
-- **仅简体中文 iPhone 界面**：部署目标 iOS 17；在 Xcode 27 / iOS 27 模拟器上完成构建与测试，未在旧版系统与真机上逐一回归。
-- **上架未执行**：仓库已准备隐私清单、权限文案、App Store 上架清单与发布说明，但没有 Apple Developer 团队签名、App Store Connect 记录与审核素材，也没有实际上传 App Store；中国区上架还涉及 ICP 备案、教育类 App 备案/资质等合规事项。见 [`docs/RELEASE.md`](docs/RELEASE.md)。
+- **真实 DeepSeek 用例尚未跑通真实响应**：本机没有可用 DeepSeek Key，因此 `testLiveDeepSeekEndToEnd` 被跳过；真实 HTTP 链路已由本地 mock LLM 端到端用例验证。把 Key 放入 `.secrets/deepseek.key`（已忽略）后运行该用例即可完成真实模型验证。
+- **真机相机与通知送达未验证**：模拟器无相机；自动化已验证相册 OCR、通知授权弹窗与时间选择器、导出/分享面板与分享后的系统界面，但拍照、到点通知实际送达和分享面板内的“存储到文件/存储图像”动作需要在真机/手动回归。
+- **带签名真机构建未通过**：检测到连接的 iPhone XR，但使用本机 Personal Team 构建提示“Your team has no devices from which to generate a provisioning profile”；未擅自使用设备上的其他公司团队/证书。需把设备加入你的 Apple Developer 团队，或在 Xcode 中选择正确团队。
+- **内置题库是原创示例库**：10 个学科、17 道主问题 + 17 道变式；未命中题库时，离线只提供思考脚手架，不伪造标准答案；整页检查不会自动识别手写答案，需要逐题填写。
+- **AI 内容仅供参考**：直连 DeepSeek 需要你自己的 API Key 与余额；AI 生成的讲解、批改、归因和同类题可能有误；主观题采用“正确 / 需订正 / 需自查”的保守策略。
+- **未实现云端后端**：没有账号、CloudKit 同步或远程家长查看；家长周报是本地生成 + 手动分享。生产环境若希望免配置使用 AI，需要自建代理并配置为自定义 Base URL。
+- **上架 / TestFlight 未执行**：仓库已准备隐私清单、权限文案、隐私政策（`docs/PRIVACY.md`，可用 GitHub 链接作为公开 URL）、审核备注、元数据草稿和归档命令，详见 `docs/RELEASE.md`。没有 Apple Developer 团队签名、App Store Connect 记录与上传凭据，也没有实际上传 TestFlight/App Store；中国区上架还涉及 ICP 备案、教育类 App 备案/资质与生成式 AI 合规，需由你或专业顾问确认。
+- **仅简体中文 iPhone 竖屏**；未做 iPad、横屏、多语言；首页三列统计在超大 Dynamic Type 下会显得拥挤。
 
 ## 9. 隐私与数据
 

@@ -24,6 +24,11 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>用于拍摄题目或作业页面，识别文字后为你讲解。照片只在你主动选择时使用，不会在后台上传。</string>
 	<key>CFBundleLocalizations</key>

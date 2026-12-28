@@ -173,6 +173,166 @@ final class ZuoTiJiaUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["练习"].firstMatch.waitForExistence(timeout: 6), "关闭总结后应回到练习页")
     }
 
+    func testPersistentStoreSurvivesRelaunch() {
+        let app = launch(["-uitest-disk-reset", "-skip-onboarding"])
+        XCTAssertTrue(app.buttons["home.startPlan"].waitForExistence(timeout: 10))
+
+        selectTab("答疑", app: app)
+        tap(id: "sample.math-fraction-add", app: app, maxSwipes: 8)
+        let answer = app.textFields["solve.answerField"].firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 8))
+        answer.tap()
+        answer.typeText("2/5")
+        dismissKeyboard(app: app)
+        tap(id: "solve.submit", app: app, maxSwipes: 8)
+        XCTAssertTrue(app.buttons["attribution.confirm"].waitForExistence(timeout: 10))
+        tap(id: "attribution.confirm", app: app, maxSwipes: 10)
+        let status = app.descendants(matching: .any).matching(identifier: "solve.statusMessage").firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 8))
+        tap(id: "solve.finish", app: app, maxSwipes: 14)
+
+        // 强杀 App，再以不清理磁盘的参数重启。
+        app.terminate()
+        let relaunched = launch(["-uitest-disk"])
+        XCTAssertTrue(relaunched.buttons["home.startPlan"].waitForExistence(timeout: 10), "重启后应直接进入首页，说明档案已持久化")
+        XCTAssertTrue(relaunched.descendants(matching: .any).matching(identifier: "home.planHeadline").firstMatch.waitForExistence(timeout: 5), "重启后应仍能计算今日计划")
+
+        selectTab("错题本", app: relaunched)
+        let subtitle = relaunched.descendants(matching: .any).matching(identifier: "mistakes.subtitle").firstMatch
+        XCTAssertTrue(subtitle.waitForExistence(timeout: 8))
+        XCTAssertTrue(subtitle.label.contains("共 1 道"), "重启后错题应仍在，实际：\(subtitle.label)")
+
+        tap(id: "mistakes.card.math-fraction-add", app: relaunched, maxSwipes: 12)
+        let headline = relaunched.descendants(matching: .any).matching(identifier: "mistake.statusHeadline").firstMatch
+        XCTAssertTrue(headline.waitForExistence(timeout: 6))
+        XCTAssertEqual(headline.label, "待巩固")
+
+        selectTab("今天", app: relaunched)
+        tap(id: "home.report", app: relaunched)
+        let accuracy = relaunched.staticTexts["report.accuracy"].firstMatch
+        XCTAssertTrue(accuracy.waitForExistence(timeout: 8), "重启后学习报告仍应可打开")
+        XCTAssertEqual(accuracy.label, "0%", "重启前的错误作答应仍计入报告")
+        let attempts = relaunched.descendants(matching: .any).matching(identifier: "report.totalAttempts").firstMatch
+        XCTAssertTrue(attempts.exists)
+        XCTAssertTrue(attempts.label.contains("1"), "报告应保留 1 次作答，实际：\(attempts.label)")
+    }
+
+    func testEditCauseAndRemoveMistake() {
+        let app = launch(["-uitest-reset", "-demo-data"])
+        selectTab("错题本", app: app)
+        tap(id: "mistakes.card.math-discount", app: app, maxSwipes: 14)
+
+        let headline = app.descendants(matching: .any).matching(identifier: "mistake.statusHeadline").firstMatch
+        XCTAssertTrue(headline.waitForExistence(timeout: 6))
+        XCTAssertEqual(headline.label, "待巩固")
+
+        tap(id: "mistake.editCause", app: app, maxSwipes: 8)
+        XCTAssertTrue(app.buttons["cause.save"].waitForExistence(timeout: 6), "应打开调整错因面板")
+        tap(id: "cause.type.calculation", app: app, maxSwipes: 2)
+        tap(id: "cause.save", app: app, maxSwipes: 2)
+
+        let updatedBadge = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "计算失误")).firstMatch
+        XCTAssertTrue(updatedBadge.waitForExistence(timeout: 6), "调整后的错因应保存并展示在详情页")
+
+        tap(id: "mistake.menu", app: app, maxSwipes: 2)
+        let removeMenuItem = app.buttons["移除错题"].firstMatch
+        XCTAssertTrue(removeMenuItem.waitForExistence(timeout: 4), "菜单中应有移除错题")
+        removeMenuItem.tap()
+        sleep(1)
+        let confirmRemove = lastButton(label: "移除错题", app: app)
+        XCTAssertTrue(confirmRemove.waitForExistence(timeout: 4), "应出现移除确认按钮")
+        confirmRemove.tap()
+
+        let subtitle = app.descendants(matching: .any).matching(identifier: "mistakes.subtitle").firstMatch
+        XCTAssertTrue(subtitle.waitForExistence(timeout: 8))
+        XCTAssertTrue(subtitle.label.contains("共 6 道"), "移除后错题数应变为 6，实际：\(subtitle.label)")
+    }
+
+    func testReminderToggleRequestsPermissionAndShowsTimePicker() {
+        let app = launch(["-uitest-reset", "-skip-onboarding"])
+        selectTab("我的", app: app)
+        tap(id: "profile.reminderToggle", app: app, maxSwipes: 10)
+
+        allowNotificationsIfPrompted()
+
+        let picker = app.descendants(matching: .any).matching(identifier: "profile.reminderTime").firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 7), "开启提醒后应显示提醒时间选择器")
+        tap(id: "profile.reminderToggle", app: app, maxSwipes: 2)
+        let hidden = NSPredicate(format: "exists == false")
+        expectation(for: hidden, evaluatedWith: picker)
+        waitForExpectations(timeout: 5)
+    }
+
+    func testResetAllDataPersistsAcrossRelaunch() {
+        let app = launch(["-uitest-disk-reset", "-demo-data"])
+        XCTAssertTrue(app.buttons["home.startPlan"].waitForExistence(timeout: 10))
+        selectTab("我的", app: app)
+        tap(id: "profile.resetAll", app: app, maxSwipes: 16)
+        sleep(1)
+        let confirmReset = lastButton(label: "重置全部数据", app: app, timeout: 5)
+        XCTAssertTrue(confirmReset.waitForExistence(timeout: 5), "应出现重置确认按钮")
+        confirmReset.tap()
+
+        XCTAssertTrue(app.buttons["onboarding.start"].waitForExistence(timeout: 10), "重置后应回到引导页")
+
+        app.terminate()
+        let relaunched = launch(["-uitest-disk"])
+        XCTAssertTrue(relaunched.buttons["onboarding.start"].waitForExistence(timeout: 10), "重启后仍应停留在引导页，说明重置已落盘且演示数据已清除")
+
+        tap(id: "onboarding.start", app: relaunched)
+        tap(id: "onboarding.next", app: relaunched)
+        tap(id: "onboarding.finish", app: relaunched)
+        let headline = relaunched.descendants(matching: .any).matching(identifier: "home.planHeadline").firstMatch
+        XCTAssertTrue(headline.waitForExistence(timeout: 10))
+        XCTAssertTrue(headline.label.contains("热身"), "重置后重新进入首页应是全新的诊断计划，而不是演示数据，实际：\(headline.label)")
+    }
+
+    func testExportAndWeeklyReportShareOpenSystemShareSheet() {
+        let app = launch(["-uitest-reset", "-demo-data"])
+        selectTab("我的", app: app)
+        tap(id: "profile.export", app: app, maxSwipes: 16)
+
+        let exportCaption = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "zuotijia-export-")).firstMatch
+        XCTAssertTrue(exportCaption.waitForExistence(timeout: 8), "导出后系统分享面板应显示生成的 JSON 文件名")
+        let closeExport = app.buttons["header.closeButton"].firstMatch
+        XCTAssertTrue(closeExport.waitForExistence(timeout: 4), "分享面板应可关闭")
+        closeExport.tap()
+        XCTAssertTrue(app.buttons["profile.export"].waitForExistence(timeout: 5))
+
+        selectTab("今天", app: app)
+        tap(id: "home.report", app: app)
+        XCTAssertTrue(app.staticTexts["report.accuracy"].firstMatch.waitForExistence(timeout: 8))
+        tap(id: "report.share", app: app, maxSwipes: 3)
+
+        let shareSheet = app.descendants(matching: .any).matching(identifier: "ShareSheet.RemoteContainerView").firstMatch
+        XCTAssertTrue(shareSheet.waitForExistence(timeout: 8), "分享周报应弹出系统分享面板")
+        let reportCaption = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "做题家 · 学习周报")).firstMatch
+        XCTAssertTrue(reportCaption.waitForExistence(timeout: 8), "分享面板应显示周报的分享标题与图片预览")
+    }
+
+    func testPhotoLibraryOCRUsesSelectedImage() {
+        // 需要先把示例题目图片加入模拟器相册（成为最新一张照片）：
+        //   xcrun simctl addmedia booted docs/samples/ocr-sample.png
+        let app = launch(["-uitest-reset", "-skip-onboarding"])
+        selectTab("答疑", app: app)
+        tap(id: "tutor.entry", app: app, maxSwipes: 4)
+        tap(id: "tutor.photo", app: app, maxSwipes: 6)
+
+        let firstPhoto = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        XCTAssertTrue(firstPhoto.waitForExistence(timeout: 15), "系统相册选择器应加载照片（先运行 simctl addmedia 添加示例图片）")
+        firstPhoto.tap()
+
+        let editor = app.textViews["confirm.textEditor"].firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 15), "选择照片后应完成 OCR 并进入确认题目页")
+        let recognized = (editor.value as? String) ?? ""
+        XCTAssertTrue(recognized.contains("7") && recognized.contains("8"), "OCR 应识别出照片中的数字，实际：\(recognized)")
+        XCTAssertTrue(recognized.lowercased().contains("answer") || recognized.lowercased().contains("number"), "OCR 应识别出照片中的题干，实际：\(recognized)")
+
+        tap(id: "confirm.start", app: app, maxSwipes: 6)
+        let localNotice = app.descendants(matching: .any).matching(identifier: "solve.localGuideNotice").firstMatch
+        XCTAssertTrue(localNotice.waitForExistence(timeout: 10), "未配置 AI 时，相册 OCR 的新题也应进入本地引导模式")
+    }
+
     func testOnboardingPassesAccessibilityAudit() throws {
         let app = launch(["-uitest-reset"])
         XCTAssertTrue(app.buttons["onboarding.start"].waitForExistence(timeout: 8))
@@ -210,6 +370,35 @@ final class ZuoTiJiaUITests: XCTestCase {
         }
         let first = alert.buttons.firstMatch
         if first.exists { first.tap() }
+    }
+
+    private func lastButton(label: String, app: XCUIApplication, timeout: TimeInterval = 4) -> XCUIElement {
+        let query = app.buttons.matching(NSPredicate(format: "label == %@", label))
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if query.count > 0 {
+                return query.element(boundBy: query.count - 1)
+            }
+            usleep(200_000)
+        }
+        return query.firstMatch
+    }
+
+    private func allowNotificationsIfPrompted() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alert = springboard.alerts.firstMatch
+        guard alert.waitForExistence(timeout: 4) else { return }
+        for title in ["允许", "Allow"] {
+            let button = alert.buttons[title]
+            if button.exists {
+                button.tap()
+                return
+            }
+        }
+        let buttons = alert.buttons
+        if buttons.count > 0 {
+            buttons.element(boundBy: buttons.count - 1).tap()
+        }
     }
 
     private func selectTab(_ title: String, app: XCUIApplication) {

@@ -1,6 +1,14 @@
 # 上架与发布清单（iOS / App Store）
 
-当前状态：**代码与构建已就绪，可归档并上传 TestFlight / App Store Connect；尚未实际上传或提交审核**。上传需要使用你自己的 Apple Developer 账号与签名团队；本仓库不包含证书、描述文件或团队 ID。
+当前状态：**未签名归档已在本机成功（`ARCHIVE SUCCEEDED`）；带签名归档并上传 TestFlight / App Store Connect 尚未执行**。上传需要使用你自己的 Apple Developer 账号与签名团队；本仓库不包含证书、描述文件或团队 ID。
+
+**2026-12-28 核对的上架阻塞项**
+
+- 本机已安装的 Personal Team（`VJKBSB2H54`）没有已登记设备/描述文件，带签名真机构建失败；连接的 iPhone XR 也尚未加入该团队。公司团队证书不代表本 App 已获授权，未擅自使用。
+- 本机没有可用的真实 DeepSeek API Key；AI 全链路已用本地 mock LLM 验证，真实 DeepSeek 用例如需执行请放 `.secrets/deepseek.key`（已忽略）。
+- 没有 App Store Connect API Key / Transporter 凭据，无法在本机创建 App 记录、归档签名或上传 TestFlight。
+- `docs/PRIVACY.md` 的公开 URL 与审核备注已就绪；实际提交前请把隐私政策地址替换为你正式运营的 URL（可使用 GitHub blob 链接作为起步）。
+- 中国区 ICP 备案、教育 App 备案/资质与生成式 AI 合规属于运营主体合规事项，需你或专业顾问确认，不能由代码测试替代。
 
 ## 1. 发布前必做
 
@@ -134,7 +142,7 @@ xcrun xcresulttool export attachments --path .artifacts/shotsA.xcresult --output
 | 通知权限 | 运行时申请 | 仅用户打开提醒开关时申请 |
 | 出口合规 | ✅ | `ITSAppUsesNonExemptEncryption = false`（仅标准 HTTPS） |
 | 隐私清单 | ✅ | `PrivacyInfo.xcprivacy` |
-| ATS | ✅ | 不放开全局 HTTP；仅显式允许本机 `localhost` 调试地址在 AI 配置中通过校验 |
+| ATS | ✅ | 不放开公网 HTTP；`NSAllowsLocalNetworking = true` 仅用于本地网络（本机 mock LLM / 本地代理调试），公网 AI 仍要求 HTTPS |
 | 硬编码密钥 | ✅ 无 | 仓库无 `.env`/`xcuserdata`；`.gitignore` 覆盖常见密钥文件 |
 | 第三方 SDK | ✅ 无 | 无运行时第三方依赖 |
 | App Store 隐私政策 URL | ⬜ 待你配置 | 可使用 `docs/PRIVACY.md` 的 GitHub 链接 |
