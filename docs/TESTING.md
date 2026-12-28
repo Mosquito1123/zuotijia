@@ -9,17 +9,17 @@
 
 命令：`swift test --package-path Packages/ZuoTiJiaCore`
 
-结果：**62 个测试全部通过，0 失败**。
+结果：**63 个测试全部通过，0 失败**。
 
-覆盖：确定性判题（数值/分数/全角/单位/`x=`/百分比等价、常见错误、选项与文本归一化、自由回答 `needsReview`）；提示阶梯；错因归因优先级；间隔复习（1/3/7/14/30 天、连续 3 次掌握、答错重置）；34 道种子题的完整性约束与相似度匹配；今日计划（到期上限、薄弱知识点、学科回退、空库安全）；学习报告（窗口、连续学习、对比、错因/知识点统计、文案边界）；AI 客户端的 URL/Header/Body、JSON 模式、字段兜底、HTTP 错误映射（401/402/403/429/5xx/400）、JSON 模式 400 重试、网络/取消、无 Key 代理校验；`URLSessionTransport` 的真实 `URLSession + URLProtocol` 测试；题目 Codable 往返与元数据。
+覆盖：确定性判题（数值/分数/全角/单位/`x=`/百分比等价、常见错误、选项与文本归一化、自由回答 `needsReview`）；提示阶梯；错因归因优先级；间隔复习（1/3/7/14/30 天、连续 3 次掌握、答错重置）；34 道种子题的完整性约束与相似度匹配；今日计划（到期上限、薄弱知识点、学科回退、空库安全）；学习报告（窗口、连续学习、对比、错因/知识点统计、文案边界）；AI 客户端的 URL/Header/Body、JSON 模式、字段兜底、HTTP 错误映射（401/402/403/429/5xx/400）、JSON 模式 400 重试、网络/取消、无 Key 代理校验、**独立验算 verify 的 verified/revise/needs_clarification 解析与 `Question.applying` 修正**；`URLSessionTransport` 的真实 `URLSession + URLProtocol` 测试；题目 Codable 往返与元数据。
 
 覆盖率（`swift test --enable-code-coverage` + `llvm-cov report`，排除 Tests 与 `.build`）：
 
 | 指标 | 结果 | 目标 |
 | --- | --- | --- |
-| 行覆盖率 | **93.80%**（1952 中覆盖 1831） | ≥ 80% ✅ |
-| 函数覆盖率 | **83.09%**（343 中覆盖 285） | ≥ 80% ✅ |
-| 区域覆盖率 | **85.81%**（937 中覆盖 804） | ≥ 80% ✅ |
+| 行覆盖率 | **84.89%** | ≥ 80% ✅ |
+| 函数覆盖率 | **81.47%** | ≥ 80% ✅ |
+| 区域覆盖率 | **93.68%** | ≥ 80% ✅ |
 
 ## 2. App 单元测试 `ZuoTiJiaTests`
 
@@ -31,10 +31,10 @@ xcodebuild test -project ZuoTiJia.xcodeproj -scheme ZuoTiJia-Unit \
   -derivedDataPath .artifacts/DerivedData
 ```
 
-结果：**37 个测试全部通过，0 失败**。
+结果：**39 个测试全部通过，0 失败**。
 
 - `AppStoreTests`（13）：初始档案唯一；引导输入清洗；档案更新约束；答错 → 作答 + 错题 + 次日到期；连续 3 次复习掌握；再错重置且不覆盖空备注；跳过记录；调整错因/移除错题/清空记录；重置全部；作业清单生命周期；对话隔离；导出 JSON 含学习数据且不含 `apiKey`/`sk-`；演示数据 23 次作答 / 7 道错题 / 7 天连续 / 2 道到期 / 44 分钟且幂等。
-- `SolveModelTests`（11）：答对不建错题；答错确认后才写入且防重复；常见错误建议；同类变式切换、重置与用尽提示；提示逐条揭示；跳过记录；本地引导自查两条路径；AI 自由回答无 AI 时退回自查；第三次复习答对掌握；两次复习后答错重置；变式独立成为错题；空答案不可提交。
+- `SolveModelTests`（13）：答对不建错题；答错确认后才写入且防重复；常见错误建议；同类变式切换、重置与用尽提示；提示逐条揭示；跳过记录；本地引导自查两条路径；AI 自由回答无 AI 时退回自查；第三次复习答对掌握；两次复习后答错重置；变式独立成为错题；空答案不可提交；**拍照搜题直接解析模式不写作答记录、本地引导不进入直接解析模式**。
 - `AppLogicTests`（9）：作业拆分（数字/括号/`第 N 题`/段落/选项不误拆/上限 12）；离线追问精确与模糊匹配；AI 配置校验与掩码；`AppModel` 全部流程启动器。
 - `OCRServiceTests`（4，新增）：在真机渲染的英文/中文题目图片上运行 Vision OCR（`VNRecognizeTextRequest`）并断言识别出数字与题干；空白图片抛出 `noText`；JPEG 压缩产物可解码。
 
@@ -78,7 +78,7 @@ xcodebuild build-for-testing -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 
 > 2026-12-28 UI/UX 整改后：上述 3 个截图测试已重新通过（`TEST SUCCEEDED`），23 张截图全部更新为「现代练习册」设计语言；应用图标、启动背景与强调色同步更新；新增 App 内「使用条款」与「意见反馈」入口（`docs/TERMS.md`）。
 >
-> 同轮完整回归（scheme `ZuoTiJia`）：`ZuoTiJiaTests` 37/37 通过；`LiveAITests` 中 mock 全链路通过、真实 DeepSeek 跳过；`ScreenshotUITests` 3/3 通过；`ZuoTiJiaUITests` 13/13 通过。引导页无障碍审计曾因标题使用系统衬线字体报对比度失败，改为无衬线重字重 + 荧光笔高亮后通过。`ZuoTiJia-Unit` 再次验证 37/37 通过。
+> 2026-12-28 转向 **AI 搜题 Agent** 后的完整回归（scheme `ZuoTiJia`）：`ZuoTiJiaTests` **39/39** 通过；`LiveAITests` 3 个用例中 2 个 mock 链路通过、真实 DeepSeek 跳过；`ScreenshotUITests` 3/3 通过；`ZuoTiJiaUITests` 13/13 通过；`ZuoTiJiaCore` **63/63** 通过。完整 `xcodebuild test` 退出码 0（`TEST SUCCEEDED`）。引导页无障碍审计在标题改为无衬线重字重 + 荧光笔高亮后通过。
 
 ### 3.3 LLM 端到端测试 `LiveAITests`
 
@@ -86,10 +86,11 @@ xcodebuild build-for-testing -project ZuoTiJia.xcodeproj -scheme ZuoTiJia \
 
 | 测试 | 内容 | 结果 |
 | --- | --- | --- |
-| `testMockLLMEndToEndFlow` | 启动本地 mock（`http://localhost:8765/v1`，自定义代理、无 Key）→ 手动输入 `What is 7 + 8? Answer with the number.` → AI 读题返回 15 → 答 14 → 本地判错并调用 AI 批改获得归因 → 归因页显示建议 → 确认进错题本 → 打开 AI 追问并点击推荐问题获得回复 → 请求 AI 生成同类题（`8 + 9 = 17`）并切换到答题页 → 答对 17 → 完成返回 | **通过（42.7 秒）** |
+| `testMockLLMEndToEndFlow` | 启动本地 mock（`http://localhost:8765/v1`，自定义代理、无 Key）→ 手动输入 `What is 7 + 8? Answer with the number.` → AI 读题（prepare）返回 15 → AI 独立验算（verify）→ 进入作答 → 答 14 → 本地判错并调用 AI 批改获得归因 → 归因页显示建议 → 确认进错题本 → 打开 AI 追问并点击推荐问题获得回复 → 请求 AI 生成同类题（`8 + 9 = 17`）并切换到答题页 → 答对 17 → 完成返回 | **通过（41.4 秒）** |
+| `testMockAIDirectSolveSkipsAnsweringAndShowsVerifiedSolution` | 手动输入题目 → 切换「直接看完整解析」→ `confirm.start` → AI prepare + verify → 直接进入解析页（不显示答题输入框）；顶部显示“独立验算 · 置信度 98%”，展示 `SolutionSummaryCard`、参考答案 15 与同类题入口 → 完成返回拍照搜题首页 | **通过（24.5 秒）** |
 | `testLiveDeepSeekEndToEnd` | 同一流程直连 DeepSeek；Key 从测试进程环境变量 `DEEPSEEK_API_KEY` 或仓库根目录 `.secrets/deepseek.key`（已加入 `.gitignore`）读取 | **跳过**（本机未提供真实 Key） |
 
-mock 服务器的请求日志（`.artifacts/mock_llm_requests.jsonl` 与 `GET /__requests`）确认最后一轮完整流程依次收到：`prepare`（JSON 模式）→ `evaluate`（JSON 模式）→ `chat`（普通文本）→ `variants`（JSON 模式），均无 Authorization 头（无 Key 代理），App 均按预期解析并驱动了界面。
+mock 服务器的请求日志（`.artifacts/mock_llm_requests.jsonl` 与 `GET /__requests`）确认完整流程依次收到：`prepare`（JSON 模式）→ `verify`（JSON 模式，独立验算）→ `evaluate`（JSON 模式）→ `chat`（普通文本）→ `variants`（JSON 模式）；直接搜题用例走 `prepare` → `verify` → 直接解析；均无 Authorization 头（无 Key 代理），App 均按预期解析并驱动了界面。
 
 **真实 DeepSeek Key 验证状态：未完成（阻塞：环境里没有可用 Key）。** 已确认测试基础设施可用：将占位 Key 写入 `.secrets/deepseek.key` 时测试不再跳过并会真实向 `api.deepseek.com` 发起请求（因 Key 无效而失败）。要完成这一步，请在有 Key 的机器上执行：
 

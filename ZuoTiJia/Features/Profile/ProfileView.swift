@@ -659,7 +659,7 @@ struct EditProfileSheet: View {
                                     }
                                 }
                             }
-                            Text("内置题库覆盖全科示例；连接 AI 老师后，任意学科都可以问。")
+                            Text("内置题库覆盖小学到初中全科；连接 AI 老师后，任意题目都能拍照搜题。")
                                 .font(.app(.caption))
                                 .foregroundStyle(AppTheme.inkSecondary)
                                 .fixedSize(horizontal: false, vertical: true)

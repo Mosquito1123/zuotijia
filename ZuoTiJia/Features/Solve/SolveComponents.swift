@@ -302,6 +302,98 @@ struct AnswerReviewCard: View {
     }
 }
 
+// MARK: - Solution summary (photo search / AI solve)
+
+/// 拍照搜题直接展示的题目与参考答案：不显示“你的答案”，把重点放在思路和结论上。
+struct SolutionSummaryCard: View {
+    let question: Question
+
+    private var referenceDisplay: String {
+        guard question.answerKind == .singleChoice,
+              let option = question.options.first(where: { $0.id == question.answer }) else {
+            return question.answer
+        }
+        return "\(option.id). \(option.text)"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                SubjectBadge(subject: question.subject)
+                Text(question.difficultyLabel)
+                    .font(.app(.caption2, weight: .semibold))
+                    .foregroundStyle(AppTheme.inkSecondary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                Spacer(minLength: 4)
+                Text(question.isAIGenerated ? "AI 解析" : "题目解析")
+                    .font(.app(.caption2, weight: .semibold))
+                    .foregroundStyle(AppTheme.brand)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .strokeBorder(AppTheme.brand.opacity(0.35), lineWidth: 1)
+                    )
+            }
+
+            Text(question.stem)
+                .font(.display(.body, weight: .semibold))
+                .foregroundStyle(AppTheme.ink)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+
+            if !question.options.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(question.options) { option in
+                        HStack(alignment: .top, spacing: 8) {
+                            Text("\(option.id).")
+                                .font(.app(.subheadline, weight: option.id == question.answer ? .bold : .medium))
+                                .foregroundStyle(option.id == question.answer ? AppTheme.success : AppTheme.inkSecondary)
+                                .frame(width: 22, alignment: .leading)
+                            Text(option.text)
+                                .font(.app(.subheadline, weight: option.id == question.answer ? .semibold : .regular))
+                                .foregroundStyle(AppTheme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(AppTheme.canvas, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+
+            if !question.answer.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("参考答案")
+                        .font(.app(.caption, weight: .semibold))
+                        .foregroundStyle(AppTheme.inkSecondary)
+                    Text(referenceDisplay)
+                        .font(.display(.title2, weight: .bold))
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(AppTheme.highlighterSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(AppTheme.highlighter.opacity(0.6), lineWidth: 1)
+                )
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("solve.referenceAnswer")
+            }
+        }
+        .notebookCard(padding: 16, radius: 16, margin: question.subject.tint)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("solve.solutionSummary")
+    }
+}
+
 // MARK: - Mastery
 
 struct MasteryProgressRow: View {

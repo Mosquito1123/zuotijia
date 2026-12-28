@@ -28,7 +28,7 @@ struct TutorFlowView: View {
                 onClose: { dismiss() },
                 onDraft: { draft in path.append(.confirm(draft)) },
                 onSample: { question in
-                    path.append(.solve(makeSolveLaunch(for: question, progressNote: "从示例开始")))
+                    path.append(.solve(makeSolveLaunch(for: question)))
                 }
             )
             .toolbar(.hidden, for: .navigationBar)
@@ -69,7 +69,7 @@ struct TutorFlowView: View {
             var transaction = Transaction()
             transaction.disablesAnimations = true
             withTransaction(transaction) {
-                path = [.solve(makeSolveLaunch(for: question, progressNote: "从示例开始"))]
+                path = [.solve(makeSolveLaunch(for: question))]
             }
         case .text(let text, let subject):
             var transaction = Transaction()
@@ -82,7 +82,7 @@ struct TutorFlowView: View {
         }
     }
 
-    private func makeSolveLaunch(for question: Question, progressNote: String) -> SolveLaunch {
+    private func makeSolveLaunch(for question: Question) -> SolveLaunch {
         SolveLaunch(
             question: question,
             source: .tutor,
@@ -121,26 +121,19 @@ struct TutorEntryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     TopBar(
-                        title: "答疑",
-                        subtitle: "先思考，再讲解",
+                        title: "拍照搜题",
+                        subtitle: "AI 识别 · 分步推导 · 独立验算",
                         leadingIcon: "xmark",
                         leadingLabel: "关闭",
                         onLeading: onClose
                     )
                     .padding(.horizontal, -AppTheme.horizontalPadding)
 
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("把卡住的那道题，\n交给我。")
-                            .font(.display(.largeTitle, weight: .bold))
-                            .foregroundStyle(AppTheme.ink)
-                            .lineSpacing(2)
-                        Text("拍下来、从相册选，或者直接打出来。识别后可以先核对文字，再开始。")
-                            .font(.app(.body))
-                            .foregroundStyle(AppTheme.inkSecondary)
-                            .lineSpacing(2.5)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, AppTheme.horizontalPadding)
+                    scanHero
+                        .padding(.horizontal, AppTheme.horizontalPadding)
+
+                    agentSteps
+                        .padding(.horizontal, AppTheme.horizontalPadding)
 
                     captureCard
                         .padding(.horizontal, AppTheme.horizontalPadding)
@@ -151,7 +144,7 @@ struct TutorEntryView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(title: "没想好问什么？试试示例", subtitle: "这些题目离线也能完整学习。")
+                        SectionHeader(title: "没带题目？直接从题库选", subtitle: "内置全科题库，离线也能完整学习。")
                         VStack(spacing: 10) {
                             ForEach(entrySamples) { question in
                                 EntrySampleRow(question: question) {
@@ -203,6 +196,97 @@ struct TutorEntryView: View {
         }
     }
 
+    private var scanHero: some View {
+        ZStack(alignment: .topLeading) {
+            AppTheme.heroGradient
+            HeroContours()
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 6) {
+                    Image(systemName: "viewfinder")
+                        .font(.system(size: 11, weight: .bold))
+                    Text("AI 搜题 Agent")
+                        .font(.app(.caption, weight: .semibold))
+                        .tracking(0.8)
+                }
+                .foregroundStyle(.white.opacity(0.92))
+
+                Text("拍一道题，\n分步讲透。")
+                    .font(.display(.largeTitle, weight: .bold))
+                    .foregroundStyle(.white)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Rectangle()
+                    .fill(AppTheme.highlighter)
+                    .frame(width: 76, height: 5)
+
+                Text("拍下或选一张题目照片：本机先识别文字，再由 AI 独立推导、二次验算，给出答案、步骤和同类题。")
+                    .font(.app(.subheadline))
+                    .foregroundStyle(.white.opacity(0.84))
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                PrimaryButton("拍照搜题", icon: "camera.viewfinder", kind: .hero, testID: "tutor.scanCTA") {
+                    if cameraAvailable {
+                        showCamera = true
+                    } else {
+                        showPhotoPicker = true
+                    }
+                }
+                .padding(.top, 2)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+        )
+        .shadow(color: AppTheme.shadow.opacity(0.18), radius: 14, x: 0, y: 8)
+    }
+
+    private var agentSteps: some View {
+        HStack(spacing: 0) {
+            agentStep(icon: "text.viewfinder", title: "识别题目", detail: "本机 OCR")
+            stepDivider
+            agentStep(icon: "list.number", title: "分步推导", detail: "讲清每一步")
+            stepDivider
+            agentStep(icon: "checkmark.seal", title: "独立验算", detail: "二次复核")
+            stepDivider
+            agentStep(icon: "arrow.triangle.branch", title: "举一反三", detail: "追问 + 同类题")
+        }
+        .surfaceCard(padding: 14, radius: 16, shadow: false)
+    }
+
+    private func agentStep(icon: String, title: String, detail: String) -> some View {
+        VStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(AppTheme.brand)
+                .frame(width: 30, height: 30)
+                .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            Text(title)
+                .font(.app(.caption, weight: .semibold))
+                .foregroundStyle(AppTheme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(detail)
+                .font(.app(.caption2))
+                .foregroundStyle(AppTheme.inkSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var stepDivider: some View {
+        Rectangle()
+            .fill(AppTheme.divider)
+            .frame(width: 1, height: 34)
+            .padding(.horizontal, 2)
+    }
+
     private var captureCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
@@ -212,17 +296,17 @@ struct TutorEntryView: View {
                     .frame(width: 36, height: 36)
                     .background(AppTheme.brandSoft, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("题目拍清楚，文字更准确")
+                    Text("拍清楚题干和选项")
                         .font(.app(.subheadline, weight: .bold))
                         .foregroundStyle(AppTheme.ink)
-                    Text("尽量拍全题干和选项，避免反光")
+                    Text("尽量拍全、拍正，避免反光和阴影")
                         .font(.app(.caption))
                         .foregroundStyle(AppTheme.inkSecondary)
                 }
             }
 
             HStack(spacing: 10) {
-                PrimaryButton("拍照", icon: "camera", isEnabled: cameraAvailable, testID: "tutor.camera") {
+                PrimaryButton("拍照搜题", icon: "camera", isEnabled: cameraAvailable, testID: "tutor.camera") {
                     showCamera = true
                 }
                 PrimaryButton("从相册选", icon: "photo.on.rectangle", kind: .soft, testID: "tutor.photo") {
@@ -251,7 +335,7 @@ struct TutorEntryView: View {
             .accessibilityIdentifier("tutor.type")
 
             if !cameraAvailable {
-                Text("当前设备没有可用相机，可以用相册或手动输入。")
+                Text("当前设备没有可用相机，可以从相册选图或手动输入题目。")
                     .font(.app(.caption))
                     .foregroundStyle(AppTheme.inkSecondary)
             }
@@ -263,10 +347,10 @@ struct TutorEntryView: View {
         HStack(alignment: .top, spacing: 12) {
             Rectangle().fill(AppTheme.sun).frame(width: 3)
             VStack(alignment: .leading, spacing: 4) {
-                Text("现在是本地引导模式")
+                Text("连接 AI 老师后，拍照就能得到分步解析")
                     .font(.app(.footnote, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
-                Text("示例题可以完整学习；其他题目只会得到思考提示，不提供标准答案。")
+                Text("当前是本地引导模式：内置题库的题目可以完整学习；其他题目只给思考提示。连接 DeepSeek 或自己的代理后，AI 会识别题目、讲解步骤、独立验算并生成同类题。")
                     .font(.app(.footnote))
                     .foregroundStyle(AppTheme.inkSecondary)
                     .lineSpacing(2)
@@ -382,6 +466,91 @@ private struct EntrySampleRow: View {
     }
 }
 
+// MARK: - Agent progress
+
+enum AgentStage: Int, CaseIterable {
+    case reading = 0
+    case solving = 1
+    case verifying = 2
+    case formatting = 3
+
+    var title: String {
+        switch self {
+        case .reading: "识别题目与条件"
+        case .solving: "分步推导"
+        case .verifying: "独立验算"
+        case .formatting: "整理讲解与同类题"
+        }
+    }
+}
+
+struct AgentProgressOverlay: View {
+    let stage: AgentStage
+
+    var body: some View {
+        ZStack {
+            AppTheme.scrim.opacity(0.30)
+                .ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 10) {
+                    BrandMark(size: 34)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("AI 搜题 Agent")
+                            .font(.display(.headline, weight: .bold))
+                            .foregroundStyle(AppTheme.ink)
+                        Text("分步解题，并独立验算")
+                            .font(.app(.caption))
+                            .foregroundStyle(AppTheme.inkSecondary)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(AgentStage.allCases, id: \.rawValue) { item in
+                        HStack(spacing: 10) {
+                            Group {
+                                if item.rawValue < stage.rawValue {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 10, weight: .heavy))
+                                        .foregroundStyle(AppTheme.onBrand)
+                                } else if item == stage {
+                                    ProgressView()
+                                        .controlSize(.mini)
+                                        .tint(AppTheme.brand)
+                                } else {
+                                    Circle()
+                                        .fill(AppTheme.strokeStrong.opacity(0.6))
+                                        .frame(width: 5, height: 5)
+                                }
+                            }
+                            .frame(width: 22, height: 22)
+                            .background(
+                                item.rawValue <= stage.rawValue ? AppTheme.brandSoft : AppTheme.canvas,
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            )
+
+                            Text(item.title)
+                                .font(.app(.subheadline, weight: item == stage ? .bold : .medium))
+                                .foregroundStyle(item.rawValue <= stage.rawValue ? AppTheme.ink : AppTheme.inkTertiary)
+                            Spacer(minLength: 0)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("AI 搜题进行中：\(stage.title)")
+                .accessibilityIdentifier("agent.progress")
+            }
+            .padding(20)
+            .frame(maxWidth: 320, alignment: .leading)
+            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(AppTheme.stroke, lineWidth: 1)
+            )
+            .shadow(color: AppTheme.shadow.opacity(0.2), radius: 18, x: 0, y: 10)
+        }
+    }
+}
+
 // MARK: - Confirm
 
 struct ConfirmQuestionView: View {
@@ -393,15 +562,25 @@ struct ConfirmQuestionView: View {
     @State private var text: String
     @State private var subject: Subject
     @State private var isPreparing = false
+    @State private var agentStage: AgentStage = .reading
     @State private var aiErrorMessage: String?
+    /// 拍照搜题默认直接看分步解析；手动输入默认先自己做一遍。
+    @State private var directSolution: Bool
+    @State private var detectedBlocks: [String] = []
+    @State private var didEditText = false
     @FocusState private var editorFocused: Bool
 
     init(draft: TutorDraft, onBack: @escaping () -> Void, onStart: @escaping (SolveLaunch) -> Void) {
         self.draft = draft
         self.onBack = onBack
         self.onStart = onStart
-        _text = State(initialValue: draft.text)
+        let blocks = HomeworkQuestionSplitter.split(draft.text)
+        let multiple = blocks.count > 1
+        let initialText = multiple ? (blocks.first ?? draft.text) : draft.text
+        _text = State(initialValue: initialText)
         _subject = State(initialValue: draft.subject)
+        _directSolution = State(initialValue: draft.imageData != nil)
+        _detectedBlocks = State(initialValue: multiple ? blocks : [])
     }
 
     private var trimmedText: String {
@@ -413,18 +592,34 @@ struct ConfirmQuestionView: View {
         return app.library.match(text: trimmedText)
     }
 
+    private var needsAI: Bool {
+        matchedQuestion == nil && app.isAIConnected
+    }
+
     private var primaryTitle: String {
-        if matchedQuestion != nil { return "开始答疑" }
+        if matchedQuestion != nil {
+            return directSolution ? "直接看分步解析" : "开始做题"
+        }
         if app.isAIConnected {
-            return aiErrorMessage == nil ? "请老师读题" : "先用本地引导继续"
+            if aiErrorMessage != nil {
+                return "先用本地引导继续"
+            }
+            return directSolution ? "AI 搜题解析" : "让 AI 老师读题"
         }
         return "开始思考"
     }
 
     private var primaryIcon: String {
+        if directSolution && (matchedQuestion != nil || (app.isAIConnected && aiErrorMessage == nil)) {
+            return "text.viewfinder"
+        }
         if matchedQuestion != nil { return "arrow.right" }
         if app.isAIConnected && aiErrorMessage == nil { return "checkmark.seal" }
         return "arrow.right"
+    }
+
+    private var directToggleTitle: String {
+        directSolution ? "先自己做一遍" : "直接看完整解析"
     }
 
     var body: some View {
@@ -434,7 +629,7 @@ struct ConfirmQuestionView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     TopBar(
                         title: "确认题目",
-                        subtitle: "识别可能有误，确认后再开始",
+                        subtitle: "识别可能有误，确认后再搜题",
                         leadingIcon: "chevron.left",
                         leadingLabel: "返回",
                         onLeading: onBack
@@ -444,30 +639,26 @@ struct ConfirmQuestionView: View {
                     titleBlock
                     imagePreview
                     editorCard
+                    if detectedBlocks.count > 1 && !didEditText {
+                        blockPicker
+                    }
                     subjectSection
-                    modeNotice
                     if let aiErrorMessage {
                         InlineNotice(text: "AI 老师暂时没回应：\(aiErrorMessage)", tone: .danger)
                     }
-                    PrimaryButton(
-                        primaryTitle,
-                        icon: primaryIcon,
-                        isEnabled: !trimmedText.isEmpty,
-                        isLoading: isPreparing,
-                        testID: "confirm.start"
-                    ) {
-                        start()
-                    }
-                    .padding(.top, 2)
+                    startButtons
+                        .padding(.top, 2)
+                    modeNotice
                 }
                 .padding(.horizontal, AppTheme.horizontalPadding)
                 .padding(.top, 2)
                 .padding(.bottom, 34)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.immediately)
 
             if isPreparing {
-                AppProcessingOverlay(text: "AI 老师正在读题…")
+                AgentProgressOverlay(stage: agentStage)
                     .transition(.opacity)
             }
         }
@@ -476,6 +667,7 @@ struct ConfirmQuestionView: View {
         .navigationBarBackButtonHidden(true)
         .onChange(of: text) { _, _ in
             if aiErrorMessage != nil { aiErrorMessage = nil }
+            if !detectedBlocks.contains(text) { didEditText = true }
         }
         .onChange(of: subject) { _, _ in
             if aiErrorMessage != nil { aiErrorMessage = nil }
@@ -483,14 +675,16 @@ struct ConfirmQuestionView: View {
     }
 
     private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Eyebrow(text: "开始之前")
+        VStack(alignment: .leading, spacing: 5) {
+            Eyebrow(text: directSolution ? "拍照搜题" : "开始之前")
             Text("先核对一下题目")
                 .font(.display(.title, weight: .bold))
                 .foregroundStyle(AppTheme.ink)
-            Text("识别不完整或看错了，可以直接在下面修改。")
-                .font(.app(.subheadline))
+            Text("识别不准可直接修改；确认后 AI 分步解析并独立验算。")
+                .font(.app(.footnote))
                 .foregroundStyle(AppTheme.inkSecondary)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -502,7 +696,7 @@ struct ConfirmQuestionView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
-                    .frame(maxHeight: 170)
+                    .frame(maxHeight: 190)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -536,7 +730,7 @@ struct ConfirmQuestionView: View {
                     .focused($editorFocused)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 8)
-                    .frame(minHeight: 160)
+                    .frame(minHeight: 112)
                     .accessibilityIdentifier("confirm.textEditor")
                     .accessibilityLabel("题目内容")
             }
@@ -551,23 +745,61 @@ struct ConfirmQuestionView: View {
         }
     }
 
-    private var subjectSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("科目")
-                .font(.app(.subheadline, weight: .semibold))
+    private var blockPicker: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("照片里有 \(detectedBlocks.count) 道题，选择要搜的那一道：")
+                .font(.app(.footnote, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
-            FlowLayout(spacing: 8, lineSpacing: 8) {
-                ForEach(Subject.allCases) { item in
-                    SelectableChip(
-                        title: item.shortName,
-                        icon: item.symbolName,
-                        isSelected: subject == item,
-                        testID: "confirm.subject.\(item.rawValue)"
-                    ) {
-                        subject = item
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(Array(detectedBlocks.enumerated()), id: \.offset) { index, block in
+                        let selected = trimmedText == block.trimmingCharacters(in: .whitespacesAndNewlines)
+                        Button {
+                            editorFocused = false
+                            text = block
+                        } label: {
+                            Text("第 \(index + 1) 题")
+                                .font(.app(.footnote, weight: .semibold))
+                                .foregroundStyle(selected ? AppTheme.onInk : AppTheme.ink)
+                                .padding(.horizontal, 12)
+                                .frame(height: 40)
+                                .background(selected ? AppTheme.inkFill : AppTheme.card, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .strokeBorder(selected ? Color.clear : AppTheme.stroke, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(PressableStyle(scale: 0.96))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                        .accessibilityIdentifier("confirm.block.\(index)")
                     }
                 }
             }
+            .scrollIndicators(.hidden)
+        }
+    }
+
+    private var subjectSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("科目")
+                .font(.app(.subheadline, weight: .semibold))
+                .foregroundStyle(AppTheme.ink)
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(Subject.allCases) { item in
+                        SelectableChip(
+                            title: item.shortName,
+                            icon: item.symbolName,
+                            isSelected: subject == item,
+                            testID: "confirm.subject.\(item.rawValue)"
+                        ) {
+                            subject = item
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .scrollIndicators(.hidden)
         }
     }
 
@@ -575,23 +807,61 @@ struct ConfirmQuestionView: View {
     private var modeNotice: some View {
         if matchedQuestion != nil {
             InlineNotice(
-                text: "已匹配到内置示例题，可以离线完整学习：分层提示、解析、判题和同类题都可用。",
+                text: directSolution
+                    ? "已匹配到内置题库，可直接查看分步解析、答案和同类题。"
+                    : "已匹配到内置题库，可以离线做题：分层提示、判题、解析和同类题都可用。",
                 icon: "checkmark.seal",
                 tone: .positive
             )
             .accessibilityIdentifier("confirm.matchedNotice")
         } else if aiErrorMessage == nil && app.isAIConnected {
             InlineNotice(
-                text: "将由 \(app.aiModeLabel) 读题并生成提示与解析，可能需要几秒钟。题目文字会发送到你配置的 AI 服务。",
+                text: directSolution
+                    ? "AI 会先梳理条件并分步推导，再做一次独立验算，最后给出讲解和同类题。题目文字会发送到你配置的 AI 服务。"
+                    : "AI 读题后会先给出提示和答案，等你作答后再批改、归因并生成同类题。题目文字会发送到你配置的 AI 服务。",
                 icon: "exclamationmark.triangle",
                 tone: .info
             )
         } else if aiErrorMessage == nil {
             InlineNotice(
-                text: "本地引导模式：只提供思考提示，不提供标准答案。连接 AI 老师后可以讲解任意题目；内置示例题仍可完整学习。",
+                text: "本地引导模式：只提供思考提示，不提供标准答案。连接 AI 老师后就能拍照搜题、分步讲解和独立验算；内置题库的题目仍可完整学习。",
                 icon: "iphone",
                 tone: .warm
             )
+        }
+    }
+
+    private var startButtons: some View {
+        VStack(spacing: 4) {
+            PrimaryButton(
+                primaryTitle,
+                icon: primaryIcon,
+                isEnabled: !trimmedText.isEmpty,
+                isLoading: isPreparing,
+                testID: "confirm.start"
+            ) {
+                start()
+            }
+
+            if matchedQuestion != nil || (app.isAIConnected && aiErrorMessage == nil) {
+                Button {
+                    withAnimation(.snappy(duration: 0.2)) {
+                        directSolution.toggle()
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: directSolution ? "pencil.line" : "text.viewfinder")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text(directToggleTitle)
+                            .font(.app(.footnote, weight: .semibold))
+                    }
+                    .foregroundStyle(AppTheme.brand)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableStyle(scale: 0.97))
+                .accessibilityIdentifier("confirm.directToggle")
+            }
         }
     }
 
@@ -601,7 +871,11 @@ struct ConfirmQuestionView: View {
         editorFocused = false
 
         if let matched = matchedQuestion {
-            begin(with: matched, modeTitle: "答疑")
+            if directSolution {
+                begin(with: matched, modeTitle: "搜题解析", direct: true, agentNote: "来自内置题库，直接展示分步解析。")
+            } else {
+                begin(with: matched, modeTitle: "答疑", direct: false)
+            }
             return
         }
         if aiErrorMessage == nil, let provider = app.makeAIProvider() {
@@ -615,24 +889,62 @@ struct ConfirmQuestionView: View {
     private func prepareWithAI(provider: any TutorAIProviding, query: String) {
         isPreparing = true
         aiErrorMessage = nil
+        agentStage = .reading
         let grade = app.store.profileSnapshot.grade
         let selectedSubject = subject
-        let imageContext: String? = draft.imageData == nil ? nil : "题目来自一张图片，已在本机识别为上方文字。"
+        let wantsDirect = directSolution
+        let imageContext: String? = draft.imageData == nil ? nil : "题目来自一张拍照图片，已在本机用 OCR 识别为上方文字；请留意数字、符号和上下标可能识别有误。"
         Task {
             do {
                 let prepared = try await provider.prepare(
                     TutorPrepareInput(questionText: query, subject: selectedSubject, grade: grade, imageContext: imageContext)
                 )
-                let question = prepared.makeQuestion(stem: query, subject: selectedSubject, grade: grade)
+                var question = prepared.makeQuestion(stem: query, subject: selectedSubject, grade: grade)
+
+                await MainActor.run { agentStage = .solving }
+                await MainActor.run { agentStage = .verifying }
+                var verification: AIVerification?
+                var verificationFailed = false
+                do {
+                    verification = try await provider.verify(
+                        TutorVerifyInput(question: question, grade: grade, originalText: query)
+                    )
+                } catch {
+                    verificationFailed = true
+                }
+
+                await MainActor.run { agentStage = .formatting }
+                var agentNote = prepared.feedback.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let verification {
+                    question = question.applying(verification)
+                    switch verification.verdict {
+                    case .verified:
+                        let summary = verification.summary.isEmpty ? "独立验算通过。" : verification.summary
+                        agentNote = "\(summary)（已独立验算 · 置信度 \(Int((verification.confidence * 100).rounded()))%）"
+                    case .revise:
+                        let summary = verification.summary.isEmpty ? "已根据独立验算修正答案与步骤。" : verification.summary
+                        agentNote = "\(summary)（已修正并复核 · 置信度 \(Int((verification.confidence * 100).rounded()))%）"
+                    case .needsClarification:
+                        let ask = verification.clarificationQuestion.isEmpty ? "题目识别可能不完整，请核对题干是否缺少条件。" : verification.clarificationQuestion
+                        agentNote = "需要确认：\(ask)"
+                    }
+                } else if verificationFailed {
+                    agentNote = "独立验算暂未完成，请结合课本核对答案与步骤。"
+                }
+
                 await MainActor.run {
-                    isPreparing = false
-                    onStart(SolveLaunch(
+                    let launch = SolveLaunch(
                         question: question,
                         source: .tutor,
                         isReview: app.store.progress(for: question.id) != nil,
-                        modeTitle: "AI 答疑",
-                        allowsVariant: true
-                    ))
+                        modeTitle: wantsDirect ? "AI 搜题" : "AI 答疑",
+                        allowsVariant: true,
+                        finishTitle: "完成",
+                        startInExplanation: wantsDirect,
+                        agentNote: agentNote.isEmpty ? nil : agentNote
+                    )
+                    isPreparing = false
+                    onStart(launch)
                 }
             } catch {
                 await MainActor.run {
@@ -643,13 +955,15 @@ struct ConfirmQuestionView: View {
         }
     }
 
-    private func begin(with question: Question, modeTitle: String) {
+    private func begin(with question: Question, modeTitle: String, direct: Bool = false, agentNote: String? = nil) {
         onStart(SolveLaunch(
             question: question,
             source: .tutor,
             isReview: app.store.progress(for: question.id) != nil,
             modeTitle: modeTitle,
-            allowsVariant: true
+            allowsVariant: true,
+            startInExplanation: direct && !question.isLocalGuide && !question.answer.isEmpty,
+            agentNote: agentNote
         ))
     }
 }

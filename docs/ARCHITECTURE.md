@@ -25,6 +25,20 @@ ZuoTiJiaCore (本地 Swift Package)
 
 ## 2. 数据流与闭环
 
+**AI 拍照搜题主路径（2026-12 起为产品第一入口）**：
+
+```text
+拍照/相册/手动输入 → 本机 Vision OCR → 确认题目（可改字、多题切题）
+   → AI prepare（题型/答案/提示/步骤/可能错因）
+   → AI verify 独立复核（verified / revise 修正 / needs_clarification）
+   → 拍照默认直接进入 explanation（分步解析 + 答案 + 同类题 + 追问）
+   → 可切换「先自己做一遍」进入下面的练习闭环
+```
+
+- 直接解析模式用 `SolveLaunch(startInExplanation: true)` 表示；`SolveModel` 初始化即进入 `explanation`，**不写入 `Attempt`**，也不会把查看解析误记为答错。
+- `TutorFlowView` 在 `prepare + verify` 期间显示 `AgentProgressOverlay` 四步进度（识别题目 → 分步推导 → 独立验算 → 整理讲解），并实时更新 `agentStage`。
+- `verify` 失败不阻塞主流程：保留初解并在解析页注明“独立验算暂未完成”；`revise` 时通过 `Question.applying(_:)` 应用修正后的答案/步骤；`needs_clarification` 时把需要补充的信息写入解析页顶部提示。
+
 ```text
 Question（内置 / AI 准备 / 本地引导）
    │
@@ -57,7 +71,7 @@ DailyPlanBuilder / ReportCalculator（纯函数，读取 Core 快照）
 | `answering` | 进入题目 / 切换变式 | 输入答案、选项选择、逐条揭示提示（`HintLadder`）；可提交或“不会直接看解析” |
 | `attributing` | 答错、跳过、自查不会 | 记录尚未写入；展示学生答案（如有）、建议归因与 6 类错因卡片；学生可修改并补充说明；确认后一次性写入 `Attempt` 与 `Progress`（避免重复记录） |
 | `selfAssess` | 无标准答案 / AI 判为 `needs_review` / AI 不可用 | 展示评分要点；学生选择“我做对了”或“还不太会”；后者进入归因并把建议错因设为“方法不会” |
-| `explanation` | 答对或归因确认后 | 展示结果横幅、掌握进度、答案对照、步骤、知识点、朗读/追问、同类题与完成按钮 |
+| `explanation` | 答对、归因确认后，或拍照搜题直接解析 | 展示结果横幅、掌握进度、答案对照/`SolutionSummaryCard`、步骤、知识点、朗读/追问、同类题与完成按钮；`isSolutionOnly` 时隐藏“你的答案”，不记录作答 |
 
 关键不变量：
 
@@ -101,7 +115,7 @@ DailyPlanBuilder / ReportCalculator（纯函数，读取 Core 快照）
 
 ### 3.5 内置题库（Content/SeedLibrary.swift + seed_library.json）
 
-- 34 道原创题：17 道主问题 + 17 道变式，覆盖 10 个学科；每题 3 条提示、2–4 步解析、常见错误、可能错因、1–2 条带答案的常见追问；数学题都有等价答案/错误答案；
+- 34 道原创题（离线兜底与测试数据）：17 道主问题 + 17 道变式，覆盖 10 个学科；每题 3 条提示、2–4 步解析、常见错误、可能错因、1–2 条带答案的常见追问；数学题都有等价答案/错误答案；**定位为离线兜底与回归测试数据，而非完整 K12 题库**（产品主路径为 AI 拍照搜题）；
 - `match(text:)` 用字符二元组 Dice 相似度 + 子串判断，阈值 0.42，支持带题号或空格的 OCR 噪声文本；示例题为人工挑选，直接按 ID 进入；
 - 测试逐题校验：ID 唯一、答案在选项中、数值答案可解析、常见错误不等于正确答案、提示不直接等于答案、主问题都有变式、全学科覆盖。
 
@@ -116,16 +130,18 @@ protocol TutorAIProviding: Sendable {
     func evaluate(_ input: TutorEvaluateInput) async throws -> AIEvaluation
     func generateVariants(_ input: VariantInput) async throws -> [Question]
     func chat(_ input: TutorChatInput) async throws -> String
+    func verify(_ input: TutorVerifyInput) async throws -> AIVerification
 }
 ```
 
-`OpenAICompatibleClient` 是唯一实现，接收 `AIConfiguration` 与可注入的 `HTTPTransport`（生产使用 `URLSessionTransport`，测试使用 `URLProtocolStubTransport`）。
+`AIVerification` 包含 `verdict`（`verified` / `revise` / `needsClarification`）、`correctedAnswer`、`correctedSteps`、`issues`、`clarificationQuestion`、`confidence`、`summary`。`OpenAICompatibleClient` 是唯一实现，接收 `AIConfiguration` 与可注入的 `HTTPTransport`（生产使用 `URLSessionTransport`，测试使用 `URLProtocolStubTransport`）。
 
 ### 4.2 请求与容错
 
 - URL：`baseURL` 以 `/chat/completions` 结尾则原样使用，否则 `appendingPathComponent("chat/completions")`；
 - 请求体：`model / messages / temperature / stream=false / max_tokens / response_format(JSON 模式)`；
-- 结构化输出：`prepare / evaluate / generateVariants` 开启 `json_object` 并设置低温度；若代理返回 400 不支持 `response_format`，自动去掉后重试一次；
+- 结构化输出：`prepare / verify / evaluate / generateVariants` 开启 `json_object` 并设置低温度；若代理返回 400 不支持 `response_format`，自动去掉后重试一次；
+- 独立验算：`verify` 使用独立的“复核老师”提示词，输入题目、OCR 原文与候选答案/步骤，要求先独立重算，再给出 `verdict`；客户端会丢弃与 `verdict` 不匹配的修正字段（例如 `needs_clarification` 时忽略 `corrected_answer`）；
 - 解析：`AIJSONExtractor` 去除 Markdown 代码块并截取第一个完整对象；DTO 使用 `convertFromSnakeCase`；选项、答案类型、错因都做容错与回退（例如 `single_choice` 无选项时退化为文本比对）；
 - `PreparedTutorQuestion.makeQuestion` 对缺失的提示、步骤、可接受答案、可能错因、跟进问题做兜底并去重，生成 `origin = .aiPrepared` 的题目；
 - HTTP 错误映射：401/403 → `invalidAPIKey`；402 → `insufficientBalance`；429 → `rateLimited`；5xx → `serverBusy`；400 → `badRequest(message)`；超时/离线 → `network`；取消 → `cancelled`；统一提供中文可操作提示；
@@ -135,9 +151,10 @@ protocol TutorAIProviding: Sendable {
 ### 4.3 本地与远程的边界
 
 - 有可用 `AIConfiguration`（HTTPS 或 localhost，模型非空；DeepSeek 直连还要求 Key 非空）时 `AppModel.makeAIProvider()` 返回客户端；
-- `ConfirmQuestionView`：内置题库命中优先走本地；未命中且有 AI → `prepare`；失败显示错误并允许改用本地引导；未配置 AI → 直接生成本地引导题；
+- `ConfirmQuestionView`：内置题库命中优先走本地；未命中且有 AI → `prepare` → `verify`（写入 `agentNote`，`revise` 自动应用修正）；初始化时按来源设置默认模式：拍照默认“直接看分步解析”，手动输入默认“先自己做一遍”，用户可用 `confirm.directToggle` 切换；失败显示错误并允许改用本地引导；未配置 AI → 直接生成本地引导题（永不使用“只给答案”的直接解析模式）；
 - `SolveModel`：AI 生成题的错误选项/数值题答错后调用 `evaluate` 细化归因，失败不阻塞（回退本地规则）；自由回答交由 AI 评估，`needs_review`/失败时退回自查；
 - `TutorChatView`：有 AI 时发送最近 12 条历史 + 当前题目上下文；离线时按字符二元组相似度匹配题目自带的常见追问答案，否则明确告知本地模式边界并引导配置 AI。
+- `scripts/mock_llm_server.py` 同步支持 `verify` 请求（按 system prompt 识别“独立复核老师”），用于验证 `prepare → verify → 直接解析` 的真实 `URLSession` 链路。
 
 ## 5. 持久化
 

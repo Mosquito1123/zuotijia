@@ -319,4 +319,44 @@ final class SolveModelTests: XCTestCase {
         XCTAssertFalse(model.isCorrectOutcome)
         XCTAssertFalse(model.isIncorrectOutcome)
     }
+
+    func testSolutionOnlyLaunchStartsAtExplanationWithoutRecordingAttempt() async throws {
+        let (app, store) = makeApp()
+        let question = try XCTUnwrap(SeedLibrary.bundled.question(id: "math-fraction-add"))
+        let launch = SolveLaunch(
+            question: question,
+            source: .tutor,
+            isReview: false,
+            modeTitle: "AI 搜题",
+            allowsVariant: true,
+            finishTitle: "完成",
+            startInExplanation: true,
+            agentNote: "已独立验算 · 置信度 98%"
+        )
+        XCTAssertTrue(launch.isSolutionOnly)
+        let model = makeModel(question, launch: launch)
+        XCTAssertEqual(model.phase, .explanation)
+        XCTAssertNil(model.outcome, "直接看解析不计入作答")
+        XCTAssertEqual(model.statusMessage, "已独立验算 · 置信度 98%")
+        await model.submit(app: app, now: now.addingTimeInterval(3))
+        XCTAssertTrue(store.attempts.isEmpty, "解析模式不应偷偷写入一次作答记录")
+        XCTAssertNil(store.progress(for: question.id))
+    }
+
+    func testLocalGuideNeverUsesSolutionOnlyMode() throws {
+        let guide = LocalGuideBuilder.makeQuestion(text: "一道本地引导题", subject: .math, grade: 7)
+        let launch = SolveLaunch(
+            question: guide,
+            source: .tutor,
+            isReview: false,
+            modeTitle: "本地引导",
+            allowsVariant: true,
+            finishTitle: "完成",
+            startInExplanation: true,
+            agentNote: nil
+        )
+        XCTAssertFalse(launch.isSolutionOnly, "没有标准答案的本地引导题必须走思考/自查流程")
+        let model = makeModel(guide, launch: launch)
+        XCTAssertEqual(model.phase, .answering)
+    }
 }

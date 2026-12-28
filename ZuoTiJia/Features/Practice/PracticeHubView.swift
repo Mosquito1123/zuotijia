@@ -177,7 +177,7 @@ struct PracticeHubView: View {
 
     private var subjectsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "学科专项", subtitle: "全科目录，每个学科都配有原创示例题。")
+            SectionHeader(title: "学科专项", subtitle: "全科目录，内置题库覆盖小学到初中；连接 AI 老师后任意题目都能拍照搜题。")
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 ForEach(Subject.allCases) { subject in
                     Button {
@@ -213,7 +213,7 @@ struct PracticeHubView: View {
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text("\(count) 道示例题")
+                Text("\(count) 道题")
                     .font(.app(.caption))
                     .foregroundStyle(AppTheme.inkSecondary)
             }
@@ -236,20 +236,42 @@ struct PracticeHubView: View {
     }
 
     private var tipsCard: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Rectangle()
-                .fill(AppTheme.marginLine)
-                .frame(width: 3)
-            VStack(alignment: .leading, spacing: 5) {
-                Text("怎么练更有效？")
-                    .font(.display(.headline, weight: .bold))
-                    .foregroundStyle(AppTheme.ink)
-                Text("先重做到期错题，再练同类题。连续答对 3 次，这道题会被标记为「已掌握」，之后按更长的间隔复习。")
-                    .font(.app(.footnote))
-                    .foregroundStyle(AppTheme.inkSecondary)
-                    .lineSpacing(2.5)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Rectangle()
+                    .fill(AppTheme.marginLine)
+                    .frame(width: 3)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("怎么练更有效？")
+                        .font(.display(.headline, weight: .bold))
+                        .foregroundStyle(AppTheme.ink)
+                    Text("先重做到期错题，再练同类题。连续答对 3 次，这道题会被标记为「已掌握」，之后按更长的间隔复习。遇到不会的新题，随时拍照搜题。")
+                        .font(.app(.footnote))
+                        .foregroundStyle(AppTheme.inkSecondary)
+                        .lineSpacing(2.5)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            Button {
+                app.startTutor()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "camera.viewfinder")
+                        .font(.system(size: 14, weight: .semibold))
+                    Text("拍照搜题：拍一下，AI 分步解析")
+                        .font(.app(.subheadline, weight: .semibold))
+                    Spacer(minLength: 4)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 11, weight: .bold))
+                }
+                .foregroundStyle(AppTheme.brand)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 46)
+                .background(AppTheme.brandSoft.opacity(0.7), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle(scale: 0.98))
+            .accessibilityIdentifier("practice.scan")
         }
         .padding(.vertical, 14)
         .padding(.trailing, 14)

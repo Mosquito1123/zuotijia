@@ -19,7 +19,7 @@ struct TutorChatView: View {
 
     private var quickQuestions: [String] {
         let fromQuestion = question.followUps.map(\.question).filter { !$0.isEmpty }
-        let base = fromQuestion.isEmpty ? ["再讲一遍思路", "能换个方法吗？", "举个例子"] : fromQuestion
+        let base = fromQuestion.isEmpty ? ["换一种更简单的方法讲", "这一步为什么这样做？", "能再举个例子吗？", "帮我出两道同类题"] : fromQuestion
         return Array(base.prefix(4))
     }
 
@@ -29,7 +29,7 @@ struct TutorChatView: View {
 
     private var greeting: String {
         if app.isAIConnected {
-            return "我是你的答疑老师小做。关于这道题，你卡在哪一步了？可以直接问我，也可以点下面的问题。"
+            return "我是你的 AI 搜题老师小做。这道题的答案和步骤已经在上面了，你卡在哪一步？可以直接问我，也可以点下面的问题。"
         }
         return "我是小做，现在是本地引导模式。点下面的常见问题，我可以直接回答；想自由追问，可以到「我的 → AI 老师」连接 DeepSeek 或自己的代理。"
     }
@@ -66,7 +66,7 @@ struct TutorChatView: View {
         HStack(spacing: 10) {
             BrandMark(size: 32)
             VStack(alignment: .leading, spacing: 1) {
-                Text("答疑老师 · 小做")
+                Text("AI 搜题 · 小做")
                     .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text("\(app.isAIConnected ? app.aiModeLabel : "本地引导") · \(question.subject.shortName)")

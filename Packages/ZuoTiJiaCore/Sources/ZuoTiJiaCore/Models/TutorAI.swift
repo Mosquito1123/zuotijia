@@ -231,6 +231,65 @@ public struct VariantInput: Sendable, Equatable {
     }
 }
 
+/// 独立验算：AI 解完题后再做一次“复核老师”，检查 OCR 是否完整、答案和步骤是否自洽。
+public enum AIVerificationVerdict: String, Codable, Sendable, Equatable {
+    case verified
+    case revise
+    case needsClarification = "needs_clarification"
+
+    public static func parse(_ raw: String?) -> AIVerificationVerdict? {
+        let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            .replacingOccurrences(of: "-", with: "_")
+            .replacingOccurrences(of: " ", with: "_")
+        switch value {
+        case "verified", "pass", "ok", "通过", "正确": return .verified
+        case "revise", "corrected", "fix", "修正": return .revise
+        case "needs_clarification", "clarify", "unclear", "incomplete", "需确认", "不完整": return .needsClarification
+        default: return nil
+        }
+    }
+}
+
+public struct AIVerification: Equatable, Sendable {
+    public var verdict: AIVerificationVerdict
+    public var correctedAnswer: String
+    public var correctedSteps: [SolutionStep]
+    public var issues: [String]
+    public var clarificationQuestion: String
+    public var confidence: Double
+    public var summary: String
+
+    public init(
+        verdict: AIVerificationVerdict,
+        correctedAnswer: String = "",
+        correctedSteps: [SolutionStep] = [],
+        issues: [String] = [],
+        clarificationQuestion: String = "",
+        confidence: Double = 0,
+        summary: String = ""
+    ) {
+        self.verdict = verdict
+        self.correctedAnswer = correctedAnswer
+        self.correctedSteps = correctedSteps
+        self.issues = issues
+        self.clarificationQuestion = clarificationQuestion
+        self.confidence = confidence
+        self.summary = summary
+    }
+}
+
+public struct TutorVerifyInput: Sendable, Equatable {
+    public var question: Question
+    public var grade: Int
+    public var originalText: String
+
+    public init(question: Question, grade: Int, originalText: String) {
+        self.question = question
+        self.grade = grade
+        self.originalText = originalText
+    }
+}
+
 public struct AIMessage: Codable, Hashable, Sendable, Identifiable {
     public enum Role: String, Codable, Sendable { case user, assistant }
     public let id: UUID
@@ -264,6 +323,45 @@ public protocol TutorAIProviding: Sendable {
     func evaluate(_ input: TutorEvaluateInput) async throws -> AIEvaluation
     func generateVariants(_ input: VariantInput) async throws -> [Question]
     func chat(_ input: TutorChatInput) async throws -> String
+    /// 独立复核题目与解答；可能修正答案/步骤，或指出题目识别不完整需要确认。
+    func verify(_ input: TutorVerifyInput) async throws -> AIVerification
+}
+
+public extension Question {
+    /// 应用复核结果：仅在复核给出明确修正时返回新题，否则原样返回。
+    func applying(_ verification: AIVerification) -> Question {
+        let correctedAnswer = verification.correctedAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let correctedSteps = verification.correctedSteps.filter { !$0.title.trimmingCharacters(in: .whitespaces).isEmpty || !$0.detail.trimmingCharacters(in: .whitespaces).isEmpty }
+        guard verification.verdict == .revise, !correctedAnswer.isEmpty || !correctedSteps.isEmpty else {
+            return self
+        }
+        let finalAnswer = correctedAnswer.isEmpty ? answer : correctedAnswer
+        let finalSteps = correctedSteps.isEmpty ? steps : Array(correctedSteps.prefix(5))
+        var finalAccepted = finalAnswer == answer ? acceptedAnswers : [finalAnswer] + acceptedAnswers.filter { $0 != answer && $0 != finalAnswer }
+        if finalAccepted.isEmpty { finalAccepted = [finalAnswer] }
+        return Question(
+            id: id,
+            subject: subject,
+            grade: grade,
+            difficulty: difficulty,
+            knowledgePoints: knowledgePoints,
+            stem: stem,
+            options: options,
+            answer: finalAnswer,
+            acceptedAnswers: finalAccepted,
+            answerKind: answerKind,
+            hints: hints,
+            steps: finalSteps,
+            commonMistakes: commonMistakes,
+            likelyErrorTypes: likelyErrorTypes,
+            followUps: followUps,
+            rubric: rubric,
+            estimatedMinutes: estimatedMinutes,
+            origin: origin,
+            parentID: parentID,
+            sourceLabel: sourceLabel
+        )
+    }
 }
 
 public enum TutorAIError: LocalizedError, Equatable, Sendable {

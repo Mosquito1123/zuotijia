@@ -136,7 +136,7 @@ struct SolveScreen: View {
             text = "同类题"
             tint = AppTheme.sky
         } else {
-            text = "原创示例"
+            text = "内置题库"
             tint = AppTheme.inkSecondary
         }
         return Text(text)
@@ -578,14 +578,18 @@ struct SolveScreen: View {
                 .accessibilityIdentifier("solve.aiFeedback")
         }
 
-        AnswerReviewCard(
-            question: model.question,
-            userAnswer: model.effectiveResponse.trimmingCharacters(in: .whitespacesAndNewlines),
-            referenceAnswer: model.question.answer,
-            isCorrect: model.isCorrectOutcome,
-            wasSkipped: model.wasSkipped,
-            selectedErrorType: model.isIncorrectOutcome ? currentErrorType : nil
-        )
+        if model.launch.isSolutionOnly {
+            SolutionSummaryCard(question: model.question)
+        } else {
+            AnswerReviewCard(
+                question: model.question,
+                userAnswer: model.effectiveResponse.trimmingCharacters(in: .whitespacesAndNewlines),
+                referenceAnswer: model.question.answer,
+                isCorrect: model.isCorrectOutcome,
+                wasSkipped: model.wasSkipped,
+                selectedErrorType: model.isIncorrectOutcome ? currentErrorType : nil
+            )
+        }
 
         if model.question.isAIGenerated {
             InlineNotice(text: "AI 生成内容，请结合课堂知识核对；解析仅供参考。", icon: "exclamationmark.triangle", tone: .warm)
@@ -640,6 +644,9 @@ struct SolveScreen: View {
     }
 
     private var explanationBanner: some View {
+        if model.launch.isSolutionOnly {
+            return AnyView(solutionBanner)
+        }
         let correct = model.isCorrectOutcome
         let title: String
         if correct {
@@ -651,16 +658,47 @@ struct SolveScreen: View {
         let stampTint = correct ? AppTheme.success : AppTheme.coral
         let stampSoft = correct ? AppTheme.successSoft : AppTheme.coralSoft
         let fill = correct ? AppTheme.successSoft.opacity(0.65) : AppTheme.highlighterSoft
-        return VStack(alignment: .leading, spacing: 12) {
+        return AnyView(
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 12) {
+                    CorrectionStamp(text: stamp, tint: stampTint, background: stampSoft)
+                    Text(title)
+                        .font(.display(.title2, weight: .bold))
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                if let message = model.statusMessage {
+                    Text(message)
+                        .font(.app(.footnote))
+                        .foregroundStyle(AppTheme.inkSecondary)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("solve.statusMessage")
+                }
+                if let entity = trackedProgress {
+                    MasteryProgressRow(status: entity.status, streak: entity.correctStreak)
+                        .accessibilityIdentifier("solve.masteryRow")
+                }
+            }
+            .surfaceCard(padding: 16, radius: 16, fill: fill, shadow: false)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(stampTint.opacity(0.2), lineWidth: 1)
+            )
+        )
+    }
+
+    private var solutionBanner: some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                CorrectionStamp(text: stamp, tint: stampTint, background: stampSoft)
-                Text(title)
+                CorrectionStamp(text: "AI 解析", tint: AppTheme.brand, background: AppTheme.brandSoft)
+                Text("分步解析")
                     .font(.display(.title2, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            if let message = model.statusMessage {
+            if let message = model.statusMessage, !message.isEmpty {
                 Text(message)
                     .font(.app(.footnote))
                     .foregroundStyle(AppTheme.inkSecondary)
@@ -673,10 +711,10 @@ struct SolveScreen: View {
                     .accessibilityIdentifier("solve.masteryRow")
             }
         }
-        .surfaceCard(padding: 16, radius: 16, fill: fill, shadow: false)
+        .surfaceCard(padding: 16, radius: 16, fill: AppTheme.brandSoft.opacity(0.7), shadow: false)
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(stampTint.opacity(0.2), lineWidth: 1)
+                .strokeBorder(AppTheme.brand.opacity(0.2), lineWidth: 1)
         )
     }
 
@@ -684,7 +722,20 @@ struct SolveScreen: View {
     private var explanationActions: some View {
         let allowsVariant = model.launch.allowsVariant
         let canVariant = variantAvailable
-        if model.isIncorrectOutcome && allowsVariant {
+        if model.launch.isSolutionOnly {
+            if allowsVariant && canVariant {
+                PrimaryButton("练一道同类题", icon: "arrow.triangle.branch", isLoading: model.isPreparingVariant, testID: "solve.variant") {
+                    loadVariant()
+                }
+                PrimaryButton(model.launch.finishTitle, kind: .soft, testID: "solve.finish") {
+                    finish()
+                }
+            } else {
+                PrimaryButton(model.launch.finishTitle, icon: "checkmark", testID: "solve.finish") {
+                    finish()
+                }
+            }
+        } else if model.isIncorrectOutcome && allowsVariant {
             if canVariant {
                 PrimaryButton("练一道同类题", icon: "arrow.triangle.branch", isLoading: model.isPreparingVariant, testID: "solve.variant") {
                     loadVariant()

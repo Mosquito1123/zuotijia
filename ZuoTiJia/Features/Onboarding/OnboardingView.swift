@@ -82,13 +82,13 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 10) {
-                Text(highlightedText("不只是答案，\n是下一次自己做对。", highlights: ["自己做对"]))
+                Text(highlightedText("拍一道题，\n讲透一类题。", highlights: ["讲透一类题"]))
                     .font(.app(.largeTitle, weight: .heavy))
                     .foregroundStyle(AppTheme.ink)
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("onboarding.title")
-                Text("做题家是你的作业教练：先给一点提示，再一步步讲懂；做错的题自动收好，过几天再陪你复习。")
+                Text("做题家是你的 AI 搜题老师：拍照识别题目，分步推导并独立验算；没听懂可以一直追问，做错的题自动收好，过几天再陪你复习。")
                     .font(.app(.body))
                     .foregroundStyle(AppTheme.inkSecondary)
                     .lineSpacing(3)
@@ -96,11 +96,11 @@ struct OnboardingView: View {
             }
 
             VStack(spacing: 0) {
-                featureRow(number: "01", title: "启发式讲解", detail: "先给提示，自己想出来的才算会", icon: "lightbulb")
+                featureRow(number: "01", title: "拍照搜题", detail: "拍下或选图，先核对识别文字", icon: "camera.viewfinder")
                 Hairline()
-                featureRow(number: "02", title: "错因归因", detail: "不只说错了，还帮你看清卡在哪", icon: "scope")
+                featureRow(number: "02", title: "分步推导 + 独立验算", detail: "讲清每一步，解完再算一遍", icon: "checkmark.seal")
                 Hairline()
-                featureRow(number: "03", title: "间隔复习", detail: "按 1、3、7、14、30 天自动安排重做", icon: "clock.arrow.circlepath")
+                featureRow(number: "03", title: "举一反三", detail: "追问、同类题、错题间隔复习", icon: "arrow.triangle.branch")
             }
             .surfaceCard(padding: 4, radius: 16, shadow: false)
 
@@ -145,7 +145,7 @@ struct OnboardingView: View {
             HeroContours()
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("作业教练 · 先思考再讲解")
+                    Text("AI 搜题 Agent · 拍照即讲")
                         .font(.app(.caption, weight: .semibold))
                         .tracking(0.8)
                         .foregroundStyle(.white.opacity(0.88))
@@ -155,7 +155,7 @@ struct OnboardingView: View {
                         .foregroundStyle(.white.opacity(0.72))
                 }
                 Spacer(minLength: 20)
-                Text("把不会的，\n练成会的。")
+                Text("拍一道题，\n分步讲透。")
                     .font(.display(.title, weight: .bold))
                     .foregroundStyle(.white)
                     .lineSpacing(4)
@@ -171,7 +171,7 @@ struct OnboardingView: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(AppTheme.highlighter, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                    Text("弄懂一类题，而不是刷完一页题")
+                    Text("弄懂一道题，讲透一类题")
                         .font(.app(.caption))
                         .foregroundStyle(.white.opacity(0.84))
                         .lineLimit(1)
@@ -230,7 +230,7 @@ struct OnboardingView: View {
                 Text("想先练哪些学科？")
                     .font(.display(.largeTitle, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
-                Text("可以多选。内置题库覆盖全科示例；连接 AI 老师后，任意学科的题目都能问。")
+                Text("可以多选。内置题库覆盖小学到初中全科；连接 AI 老师后，任意学科的题目都可以拍照搜题。")
                     .font(.app(.body))
                     .foregroundStyle(AppTheme.inkSecondary)
                     .lineSpacing(2)
@@ -271,7 +271,7 @@ struct OnboardingView: View {
                         Text("AI 老师，可选但很强")
                             .font(.display(.headline, weight: .bold))
                             .foregroundStyle(AppTheme.ink)
-                        Text("现在就可以离线使用内置题库和思考引导。之后在「我的 → AI 老师」里连接 DeepSeek 或自己的代理，就能讲解任意题目、自由追问、生成同类题。")
+                        Text("现在就可以离线使用内置题库。之后在「我的 → AI 老师」里连接 DeepSeek 或自己的代理，就能拍照搜题、分步推导、独立验算，还能自由追问和生成同类题。")
                             .font(.app(.footnote))
                             .foregroundStyle(AppTheme.inkSecondary)
                             .lineSpacing(2.5)

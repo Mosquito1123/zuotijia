@@ -76,13 +76,13 @@ struct TutorLandingView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "viewfinder")
                         .font(.system(size: 11, weight: .bold))
-                    Text("拍题 / 输入 / 追问")
+                    Text("拍照搜题 / 分步解析 / 独立验算")
                         .font(.app(.caption, weight: .semibold))
                         .tracking(0.8)
                 }
                 .foregroundStyle(.white.opacity(0.92))
 
-                Text("哪道题\n卡住了？")
+                Text("拍一下，\nAI 分步解。")
                     .font(.display(.largeTitle, weight: .bold))
                     .foregroundStyle(.white)
                     .lineSpacing(2)
@@ -92,13 +92,13 @@ struct TutorLandingView: View {
                     .fill(AppTheme.highlighter)
                     .frame(width: 76, height: 5)
 
-                Text("拍下来或打出来。先给一点提示，自己试一步；需要时再看完整讲解，还能一直追问到懂。")
+                Text("拍下题目照片，本机先识别文字；AI 老师会梳理条件、分步推导，再做一次独立验算，还能一直追问到懂、出同类题。")
                     .font(.app(.subheadline))
                     .foregroundStyle(.white.opacity(0.84))
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
 
-                PrimaryButton("拍照或输入题目", icon: "plus.viewfinder", kind: .hero, testID: "tutor.entry") {
+                PrimaryButton("拍照搜题", icon: "camera.viewfinder", kind: .hero, testID: "tutor.entry") {
                     app.startTutor()
                 }
                 .padding(.top, 2)
@@ -116,11 +116,13 @@ struct TutorLandingView: View {
 
     private var stepsCard: some View {
         VStack(spacing: 0) {
-            stepRow(number: "01", icon: "camera.viewfinder", title: "拍下题目", detail: "识别后先核对文字，确认无误再开始")
+            stepRow(number: "01", icon: "camera.viewfinder", title: "拍照识别", detail: "本机 OCR 先识别文字，可对照照片修改")
             Hairline()
-            stepRow(number: "02", icon: "lightbulb", title: "先试一步", detail: "分层提示，不直接把答案递到手里")
+            stepRow(number: "02", icon: "list.number", title: "分步推导", detail: "AI 拆解条件，一步步讲清为什么这么做")
             Hairline()
-            stepRow(number: "03", icon: "bubble.left.and.bubble.right", title: "追问到懂", detail: "没听明白就接着问，再做一道同类题")
+            stepRow(number: "03", icon: "checkmark.seal", title: "独立验算", detail: "换一个思路重新核对，尽量拦住算错的答案")
+            Hairline()
+            stepRow(number: "04", icon: "bubble.left.and.bubble.right", title: "追问到懂", detail: "没听懂就接着问，再做一道同类题")
         }
         .surfaceCard(padding: 4, radius: 16, shadow: false)
     }
@@ -154,7 +156,7 @@ struct TutorLandingView: View {
 
     private var samplesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(title: "没有题目？试试示例", subtitle: "原创示例题，离线也能走完整个学习闭环。")
+            SectionHeader(title: "没带题目？从题库选一道", subtitle: "内置全科题库，离线也能走完整个学习闭环。")
             VStack(spacing: 10) {
                 ForEach(samples) { question in
                     SampleQuestionCard(question: question) {
@@ -172,12 +174,12 @@ struct TutorLandingView: View {
                 .fill(app.isAIConnected ? AppTheme.brand : AppTheme.sun)
                 .frame(width: 3)
             VStack(alignment: .leading, spacing: 10) {
-                Text(app.isAIConnected ? "AI 老师已就位" : "想讲解任意题目？")
+                Text(app.isAIConnected ? "AI 搜题已就绪" : "连接 AI 老师，拍照就能分步解题")
                     .font(.display(.headline, weight: .bold))
                     .foregroundStyle(AppTheme.ink)
                 Text(app.isAIConnected
-                     ? "\(app.aiModeLabel)。拍任意题目，AI 老师会生成提示、步骤、错因分析和同类题。"
-                     : "当前是本地引导模式：内置示例题可以完整学习，其他题目只给思考提示。连接 DeepSeek 或自己的代理后，就能讲解任意题目。")
+                     ? "\(app.aiModeLabel)。拍任意题目，AI 会分步推导、独立验算，生成讲解、错因分析和同类题。"
+                     : "当前是本地引导模式：内置题库可以完整学习，其他题目只给思考提示。连接 DeepSeek 或自己的代理后，任意题目都能拍照搜题、分步解析。")
                     .font(.app(.footnote))
                     .foregroundStyle(AppTheme.inkSecondary)
                     .lineSpacing(2.5)

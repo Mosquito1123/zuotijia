@@ -58,6 +58,10 @@ final class SolveModel {
         self.wasTrackedAtStart = launch.isReview
         self.startedAt = now
         self.triedVariantIDs = [launch.question.id]
+        if launch.isSolutionOnly {
+            self.phase = .explanation
+            self.statusMessage = launch.agentNote ?? "AI 老师已完成分步解析。"
+        }
     }
 
     // MARK: - Derived state

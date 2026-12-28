@@ -182,6 +182,44 @@ public struct OpenAICompatibleClient: TutorAIProviding {
         return results
     }
 
+    public func verify(_ input: TutorVerifyInput) async throws -> AIVerification {
+        let messages = [
+            WireMessage(role: "system", content: PromptBuilder.verifySystem(grade: input.grade)),
+            WireMessage(role: "user", content: PromptBuilder.verifyUser(input))
+        ]
+        let content = try await sendChat(messages: messages, jsonMode: true, temperature: 0.1, maxTokens: 1500)
+        guard let data = AIJSONExtractor.extractJSONObject(from: content) else {
+            throw TutorAIError.malformedResponse
+        }
+        let dto: VerifyDTO
+        do {
+            dto = try Self.makeDecoder().decode(VerifyDTO.self, from: data)
+        } catch {
+            throw TutorAIError.malformedResponse
+        }
+        guard let verdict = AIVerificationVerdict.parse(dto.verdict) else {
+            throw TutorAIError.malformedResponse
+        }
+        let correctedAnswer = dto.correctedAnswer?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let correctedSteps = (dto.correctedSteps ?? []).filter {
+            !$0.title.trimmingCharacters(in: .whitespaces).isEmpty || !$0.detail.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+        let issues = (dto.issues ?? [])
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        let clarification = dto.clarificationQuestion?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let summary = dto.summary?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return AIVerification(
+            verdict: verdict,
+            correctedAnswer: verdict == .revise ? correctedAnswer : "",
+            correctedSteps: verdict == .revise ? Array(correctedSteps.prefix(5)) : [],
+            issues: issues,
+            clarificationQuestion: verdict == .needsClarification ? clarification : "",
+            confidence: Self.clamp(dto.confidence ?? 0.6),
+            summary: summary
+        )
+    }
+
     public func chat(_ input: TutorChatInput) async throws -> String {
         var messages = [WireMessage(role: "system", content: PromptBuilder.chatSystem(input: input))]
         for item in input.history.suffix(12) {
@@ -390,6 +428,16 @@ private struct EvaluateDTO: Decodable {
 
 private struct VariantsDTO: Decodable {
     let variants: [VariantDTO]?
+}
+
+private struct VerifyDTO: Decodable {
+    let verdict: String?
+    let correctedAnswer: String?
+    let correctedSteps: [SolutionStep]?
+    let issues: [String]?
+    let clarificationQuestion: String?
+    let confidence: Double?
+    let summary: String?
 }
 
 private struct VariantDTO: Decodable {

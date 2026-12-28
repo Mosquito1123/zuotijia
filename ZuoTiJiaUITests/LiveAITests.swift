@@ -113,6 +113,44 @@ final class LiveAITests: XCTestCase {
         }
     }
 
+    func testMockAIDirectSolveSkipsAnsweringAndShowsVerifiedSolution() throws {
+        let baseURL = ProcessInfo.processInfo.environment["UITEST_MOCK_AI_BASE_URL"] ?? "http://localhost:8765/v1"
+        guard mockServerIsAvailable(baseURL: baseURL) else {
+            throw XCTSkip("Mock LLM server is not running at \(baseURL); start scripts/mock_llm_server.py to run this test.")
+        }
+
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitest-reset", "-skip-onboarding"]
+        app.launchEnvironment["UITEST_AI_BASE_URL"] = baseURL
+        app.launchEnvironment["UITEST_AI_MODEL"] = "mock-tutor"
+        app.launch()
+        dismissSystemAlerts()
+
+        selectTab("答疑", app: app)
+        tap(id: "tutor.entry", app: app, maxSwipes: 4)
+        XCTAssertTrue(app.buttons["tutor.type"].waitForExistence(timeout: 8))
+        tap(id: "tutor.type", app: app, maxSwipes: 6)
+
+        let editor = app.textViews["confirm.textEditor"].firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 6))
+        editor.tap()
+        editor.typeText("What is 7 + 8? Answer with the number.")
+        tap(id: "confirm.directToggle", app: app, maxSwipes: 6)
+        tap(id: "confirm.start", app: app, maxSwipes: 6)
+
+        let status = app.descendants(matching: .any).matching(identifier: "solve.statusMessage").firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 15), "AI 搜题应跳过作答，直接进入分步解析")
+        XCTAssertTrue(status.label.contains("独立验算"), "解析页应显示独立验算结果，实际：\(status.label)")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "solve.solutionSummary").firstMatch.exists)
+        let reference = app.descendants(matching: .any).matching(identifier: "solve.referenceAnswer").firstMatch
+        XCTAssertTrue(reference.exists)
+        XCTAssertTrue(reference.label.contains("15"), "应显示参考答案 15，实际：\(reference.label)")
+        XCTAssertFalse(app.textFields["solve.answerField"].firstMatch.exists, "直接搜题模式不应要求先作答")
+        XCTAssertTrue(app.buttons["solve.variant"].firstMatch.exists, "解析页应提供同类题入口")
+        tap(id: "solve.finish", app: app, maxSwipes: 14)
+        XCTAssertTrue(app.buttons["tutor.entry"].waitForExistence(timeout: 8), "完成解析后应回到拍照搜题首页")
+    }
+
     // MARK: - Helpers
 
     /// 优先读取测试进程环境变量；否则读取仓库根目录下被 .gitignore 忽略的 .secrets/deepseek.key。

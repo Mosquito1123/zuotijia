@@ -277,7 +277,7 @@ struct HomeworkFlowView: View {
                         .accessibilityIdentifier("homework.manual")
 
                         if !cameraAvailable {
-                            Text("当前设备没有可用相机，可以用相册、手动录入，或直接试示例作业。")
+                            Text("当前设备没有可用相机，可以用相册、手动录入，或直接试一组示例作业。")
                                 .font(.app(.caption))
                                 .foregroundStyle(AppTheme.inkSecondary)
                         }
@@ -293,8 +293,8 @@ struct HomeworkFlowView: View {
 
                     InlineNotice(
                         text: app.isAIConnected
-                            ? "已连接 \(app.aiModeLabel)：内置示例题会离线精确判题，其他题目交给 AI 老师批改，结果仅供参考；做错的题会自动收进错题本。"
-                            : "本地引导模式：内置示例题库中的题目可以精确判题；其他题目会标记为「未批改」。连接 AI 老师后，可以批改任意题目。",
+                            ? "已连接 \(app.aiModeLabel)：内置题库的题目会离线精确判题，其他题目交给 AI 老师批改，结果仅供参考；做错的题会自动收进错题本。"
+                            : "本地引导模式：内置题库中的题目可以精确判题；其他题目会标记为「未批改」。连接 AI 老师后，可以批改任意题目。",
                         icon: app.isAIConnected ? "sparkles" : "iphone",
                         tone: app.isAIConnected ? .positive : .warm
                     )
@@ -548,7 +548,7 @@ struct HomeworkFlowView: View {
         if ungradedCount > 0 {
             parts.append(app.isAIConnected
                          ? "有 \(ungradedCount) 题这次没有批改成功，可以稍后重试，或回到首页用「拍照答疑」单题学习。"
-                         : "有 \(ungradedCount) 题不在内置示例题库里，当前没有批改。连接 AI 老师后可以批改任意题目。")
+                         : "有 \(ungradedCount) 题不在内置题库里，当前没有批改。连接 AI 老师后可以批改任意题目。")
         }
         return parts.joined(separator: " ")
     }
@@ -787,7 +787,7 @@ struct HomeworkFlowView: View {
                     steps: question.steps,
                     errorType: nil,
                     feedback: tracked ? "答对了，这道错题的复习进度已经向前推进。" : "答对了，步骤清楚。",
-                    sourceNote: "内置示例题 · 自动判题"
+                    sourceNote: "内置题库 · 自动判题"
                 )
 
             case .incorrect:
@@ -814,7 +814,7 @@ struct HomeworkFlowView: View {
                     steps: question.steps,
                     errorType: errorType,
                     feedback: note,
-                    sourceNote: "内置示例题 · 自动判题"
+                    sourceNote: "内置题库 · 自动判题"
                 )
 
             case .needsReview:
@@ -826,7 +826,7 @@ struct HomeworkFlowView: View {
                     steps: question.steps,
                     errorType: nil,
                     feedback: "这道题没有唯一客观答案，请对照参考答案和解析自查，本次不自动计分。",
-                    sourceNote: "内置示例题 · 需自查"
+                    sourceNote: "内置题库 · 需自查"
                 )
             }
         }
@@ -839,7 +839,7 @@ struct HomeworkFlowView: View {
                 referenceAnswer: "",
                 steps: [],
                 errorType: nil,
-                feedback: "本地示例题库暂未收录这道题，当前没有批改。连接 AI 老师后可以批改任意题目，也可以回到首页用「拍照答疑」单题学习。",
+                feedback: "内置题库暂未收录这道题，当前没有批改。连接 AI 老师后可以批改任意题目，也可以回到首页用「拍照答疑」单题学习。",
                 sourceNote: "未批改"
             )
         }

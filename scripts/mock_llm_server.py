@@ -133,6 +133,30 @@ def variants_payload(_user_text: str) -> dict:
     }
 
 
+def verify_payload(user_text: str) -> dict:
+    answer_match = re.search(r"候选答案：\s*([^\n]+)", user_text)
+    candidate = answer_match.group(1).strip() if answer_match else ""
+    if "7 + 8" in user_text or "7+8" in user_text:
+        return {
+            "verdict": "verified",
+            "corrected_answer": "",
+            "corrected_steps": [],
+            "issues": [],
+            "clarification_question": "",
+            "confidence": 0.98,
+            "summary": "已独立验算：个位相加满十进一，答案与步骤一致。",
+        }
+    return {
+        "verdict": "verified",
+        "corrected_answer": "",
+        "corrected_steps": [],
+        "issues": [],
+        "clarification_question": "",
+        "confidence": 0.9,
+        "summary": f"已独立复核候选答案（{candidate or '无'}），未发现矛盾。",
+    }
+
+
 def chat_reply(user_text: str) -> str:
     if "进位" in user_text or "15" in user_text:
         return "因为 7 + 8 = 15：个位 7 加 8 得 15，写 5 向十位进 1，所以结果是 15。你能试着算一算 6 + 7 吗？"
@@ -142,6 +166,8 @@ def chat_reply(user_text: str) -> str:
 
 
 def classify(system: str) -> str:
+    if "独立复核老师" in system or "二次验算" in system:
+        return "verify"
     if "K12 作业教练" in system:
         return "prepare"
     if "作业批改老师" in system:
@@ -161,6 +187,8 @@ def make_content(kind: str, messages: list[dict]) -> str:
     last_user = user_messages[-1] if user_messages else ""
     if kind == "prepare":
         return json.dumps(prepare_payload(last_user), ensure_ascii=False)
+    if kind == "verify":
+        return json.dumps(verify_payload(last_user), ensure_ascii=False)
     if kind == "evaluate":
         return json.dumps(evaluate_payload(last_user), ensure_ascii=False)
     if kind == "variants":

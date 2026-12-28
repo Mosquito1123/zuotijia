@@ -480,4 +480,65 @@ final class AIJSONExtractorTests: XCTestCase {
         XCTAssertEqual(choice.options, choiceOptions)
         XCTAssertEqual(DeterministicGrader.grade(question: choice, response: "b").correctness, .correct)
     }
+
+    // MARK: - Independent verification (agent second pass)
+
+    func testVerifyParsesVerifiedReviseAndClarification() async throws {
+        let base = try XCTUnwrap(SeedLibrary.bundled.question(id: "math-fraction-add"))
+        let input = TutorVerifyInput(question: base, grade: 5, originalText: "计算 1/2 + 1/3")
+
+        let verifiedJSON = """
+        {"verdict":"verified","corrected_answer":"","corrected_steps":[],"issues":[],"clarification_question":"","confidence":0.97,"summary":"已独立验算，答案与步骤一致。"}
+        """
+        let verifiedServer = StubServer([completionReply(verifiedJSON)])
+        let verified = try await makeClient(verifiedServer).verify(input)
+        XCTAssertEqual(verified.verdict, .verified)
+        XCTAssertEqual(verified.confidence, 0.97)
+        XCTAssertEqual(verified.summary, "已独立验算，答案与步骤一致。")
+        XCTAssertTrue(verified.correctedAnswer.isEmpty)
+        XCTAssertEqual(base.applying(verified).answer, base.answer, "verified 不应修改原题")
+
+        let requests = await verifiedServer.requests
+        let request = try XCTUnwrap(requests.first)
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
+        let messages = try XCTUnwrap(body["messages"] as? [[String: Any]])
+        XCTAssertTrue((messages[0]["content"] as? String ?? "").contains("独立复核老师"))
+        XCTAssertTrue((messages[0]["content"] as? String ?? "").contains("needs_clarification"))
+        let userPrompt = messages[1]["content"] as? String ?? ""
+        XCTAssertTrue(userPrompt.contains("<ocr_text>"))
+        XCTAssertTrue(userPrompt.contains("计算 1/2 + 1/3"))
+        XCTAssertTrue(userPrompt.contains("候选答案：5/6"))
+        XCTAssertEqual((body["response_format"] as? [String: Any])?["type"] as? String, "json_object")
+
+        let reviseJSON = """
+        {"verdict":"revise","corrected_answer":"3/4","corrected_steps":[{"title":"重新通分","detail":"1/2 + 1/3 应为 5/6，经复核原题题干为 1/2 + 1/4 = 3/4。"}],"issues":["题干 OCR 可能有误"],"clarification_question":"","confidence":0.88,"summary":"题干识别可能有偏差，已按原图信息修正。"}
+        """
+        let reviseServer = StubServer([completionReply(reviseJSON)])
+        let revise = try await makeClient(reviseServer).verify(input)
+        XCTAssertEqual(revise.verdict, .revise)
+        XCTAssertEqual(revise.correctedAnswer, "3/4")
+        XCTAssertEqual(revise.correctedSteps.count, 1)
+        XCTAssertEqual(revise.issues, ["题干 OCR 可能有误"])
+        let revised = base.applying(revise)
+        XCTAssertEqual(revised.answer, "3/4")
+        XCTAssertTrue(revised.acceptedAnswers.contains("3/4"))
+        XCTAssertEqual(revised.steps.map(\.title), ["重新通分"])
+        XCTAssertEqual(revised.id, base.id, "修正答案不应改变题目 ID")
+
+        let clarifyJSON = """
+        {"verdict":"needs_clarification","corrected_answer":"不应生效","corrected_steps":[{"title":"不应生效","detail":"x"}],"issues":["题目被截断"],"clarification_question":"请补拍题目的下半部分。","confidence":0.4,"summary":"条件不完整。"}
+        """
+        let clarifyServer = StubServer([completionReply(clarifyJSON)])
+        let clarify = try await makeClient(clarifyServer).verify(input)
+        XCTAssertEqual(clarify.verdict, .needsClarification)
+        XCTAssertEqual(clarify.clarificationQuestion, "请补拍题目的下半部分。")
+        XCTAssertTrue(clarify.correctedAnswer.isEmpty, "需要澄清时应丢弃候选修正")
+        XCTAssertTrue(clarify.correctedSteps.isEmpty)
+        XCTAssertEqual(base.applying(clarify).answer, base.answer)
+
+        let invalidServer = StubServer([completionReply("{\"verdict\":\"unknown\"}")])
+        await XCTAssertThrowsErrorAsync(try await makeClient(invalidServer).verify(input)) { error in
+            XCTAssertEqual(error as? TutorAIError, .malformedResponse)
+        }
+    }
 }

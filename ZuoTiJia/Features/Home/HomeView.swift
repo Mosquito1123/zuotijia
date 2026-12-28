@@ -12,9 +12,9 @@ struct HomeView: View {
             ZStack {
                 AppBackground()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 26) {
+                    VStack(alignment: .leading, spacing: 24) {
                         header
-                        heroCard
+                        scanHero
                         quickActions
                         todayPlanSection
                         homeworkSection
@@ -95,84 +95,58 @@ struct HomeView: View {
         app.isTodayPlanComplete
     }
 
-    private var heroCard: some View {
-        let currentPlan = plan
-        let minutes = todayMinutes
-        let ratio = Double(minutes) / Double(max(1, currentPlan.targetMinutes))
-        let complete = planComplete
-        return ZStack(alignment: .topLeading) {
+    /// 拍照搜题 Hero：把“拍一下 → AI 分步解 → 独立验算 → 举一反三”放在首页第一视觉。
+    private var scanHero: some View {
+        ZStack(alignment: .topLeading) {
             AppTheme.heroGradient
             HeroContours()
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 6) {
-                            Image(systemName: complete ? "checkmark.seal.fill" : "pencil.line")
-                                .font(.system(size: 11, weight: .bold))
-                            Text(complete ? "今日计划已完成" : "今日专注")
-                                .font(.app(.caption, weight: .semibold))
-                                .tracking(0.8)
-                        }
-                        .foregroundStyle(.white.opacity(0.92))
-
-                        Text(complete ? "今天的小目标，\n已经完成了。" : currentPlan.headline)
-                            .font(.display(.title, weight: .bold))
-                            .foregroundStyle(.white)
-                            .lineSpacing(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("home.planHeadline")
-                    }
-                    Spacer(minLength: 4)
-                    ProgressRing(
-                        progress: complete ? 1 : min(max(ratio, 0), 1),
-                        size: 76,
-                        lineWidth: 6,
-                        tint: AppTheme.highlighter,
-                        trackColor: Color.white.opacity(0.16)
-                    ) {
-                        VStack(spacing: 0) {
-                            Text("\(min(minutes, 999))")
-                                .font(.display(.title2, weight: .bold))
-                                .monospacedDigit()
-                                .foregroundStyle(.white)
-                            Text("/ \(currentPlan.targetMinutes) 分")
-                                .font(.app(.caption2, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.9))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
-                        }
-                    }
-                    .accessibilityLabel("今日已专注 \(minutes) 分钟，目标 \(currentPlan.targetMinutes) 分钟")
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 6) {
+                    Image(systemName: "viewfinder")
+                        .font(.system(size: 11, weight: .bold))
+                    Text("AI 搜题 Agent")
+                        .font(.app(.caption, weight: .semibold))
+                        .tracking(0.8)
                 }
+                .foregroundStyle(.white.opacity(0.92))
 
-                Text(complete ? "今天的题都练过了。可以再练一组新题，或者去错题本看看掌握情况。" : currentPlan.reason)
+                Text("拍一道题，\n分步讲透。")
+                    .font(.display(.largeTitle, weight: .bold))
+                    .foregroundStyle(.white)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("home.scanHeadline")
+
+                Rectangle()
+                    .fill(AppTheme.highlighter)
+                    .frame(width: 76, height: 5)
+
+                Text(app.isAIConnected
+                     ? "拍下或选一张题目照片：本机识别文字，AI 分步推导、独立验算，再给出答案、解析和同类题。"
+                     : "拍下题目或从相册选图，本机先识别文字。连接 AI 老师后可分步解析与独立验算；未连接时也能用内置题库学习。")
                     .font(.app(.subheadline))
                     .foregroundStyle(.white.opacity(0.84))
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("home.planReason")
+                    .accessibilityIdentifier("home.scanSubtitle")
 
-                HStack(spacing: 0) {
-                    heroStat(value: "\(currentPlan.reviewCount)", label: "到期复习")
-                    heroDivider
-                    heroStat(value: "\(currentPlan.practiceCount)", label: "巩固练习")
-                    heroDivider
-                    heroStat(value: "约 \(max(currentPlan.estimatedMinutes, 1)) 分钟", label: "预计用时")
-                }
-
-                PrimaryButton(
-                    complete ? "再练一组" : "开始今日学习",
-                    icon: complete ? "arrow.clockwise" : "play.fill",
-                    kind: .hero,
-                    testID: "home.startPlan"
-                ) {
-                    if complete {
-                        app.launchExtraPractice()
-                    } else {
-                        app.launchTodayPlan()
-                    }
+                PrimaryButton("拍照搜题", icon: "camera.viewfinder", kind: .hero, testID: "home.scan") {
+                    app.startTutor()
                 }
                 .padding(.top, 2)
+
+                HStack(spacing: 8) {
+                    ForEach(Array(["识别题目", "分步推导", "独立验算", "同类题"].enumerated()), id: \.offset) { index, item in
+                        if index > 0 {
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(.white.opacity(0.45))
+                        }
+                        Text(item)
+                            .font(.app(.caption2, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.78))
+                    }
+                }
             }
             .padding(20)
         }
@@ -185,37 +159,15 @@ struct HomeView: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func heroStat(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.display(.subheadline, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(label)
-                .font(.app(.caption2, weight: .medium))
-                .foregroundStyle(.white.opacity(0.88))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var heroDivider: some View {
-        Rectangle()
-            .fill(Color.white.opacity(0.16))
-            .frame(width: 1, height: 28)
-            .padding(.horizontal, 8)
-    }
-
     // MARK: - Quick actions
 
     private var quickActions: some View {
         HStack(spacing: 10) {
-            QuickActionButton(title: "拍照答疑", icon: "viewfinder", tint: AppTheme.brand, soft: AppTheme.brandSoft, testID: "home.tutor") {
-                app.startTutor()
-            }
             QuickActionButton(title: "检查作业", icon: "checklist", tint: AppTheme.sky, soft: AppTheme.skySoft, testID: "home.homework") {
                 app.startHomework()
+            }
+            QuickActionButton(title: "错题本", icon: "book.closed", tint: AppTheme.brand, soft: AppTheme.brandSoft, testID: "home.mistakes") {
+                app.router.selectedTab = .mistakes
             }
             QuickActionButton(title: "学习报告", icon: "chart.bar.xaxis", tint: AppTheme.sunInk, soft: AppTheme.sunSoft, testID: "home.report") {
                 showReport = true
@@ -228,10 +180,13 @@ struct HomeView: View {
     private var todayPlanSection: some View {
         let currentPlan = plan
         let complete = planComplete
+        let minutes = todayMinutes
         return VStack(alignment: .leading, spacing: 10) {
             SectionHeader(
-                title: "今日计划",
-                subtitle: complete ? "已完成 · 保持节奏，明天见" : "共 \(currentPlan.totalQuestions) 道题，约 \(max(currentPlan.estimatedMinutes, 1)) 分钟",
+                title: "今日巩固",
+                subtitle: complete
+                    ? "已完成 · 保持节奏，明天见"
+                    : "已专注 \(min(minutes, 999)) / \(currentPlan.targetMinutes) 分钟 · 共 \(currentPlan.totalQuestions) 道题，约 \(max(currentPlan.estimatedMinutes, 1)) 分钟",
                 actionTitle: "错题本",
                 action: { app.router.selectedTab = .mistakes }
             )
@@ -251,9 +206,29 @@ struct HomeView: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(18)
+                    .padding(16)
                     .accessibilityIdentifier("home.planComplete")
+                    Hairline()
+                    PrimaryButton("再练一组", icon: "arrow.clockwise", testID: "home.startPlan") {
+                        app.launchExtraPractice()
+                    }
+                    .padding(14)
                 } else {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(currentPlan.headline)
+                            .font(.display(.headline, weight: .bold))
+                            .foregroundStyle(AppTheme.ink)
+                            .accessibilityIdentifier("home.planHeadline")
+                        Text(currentPlan.reason)
+                            .font(.app(.footnote))
+                            .foregroundStyle(AppTheme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("home.planReason")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    Hairline()
                     if currentPlan.reviewCount > 0 {
                         PlanRowButton(
                             number: "01",
@@ -285,6 +260,11 @@ struct HomeView: View {
                             app.launchPracticeOnly()
                         }
                     }
+                    Hairline()
+                    PrimaryButton("开始今日学习", icon: "play.fill", testID: "home.startPlan") {
+                        app.launchTodayPlan()
+                    }
+                    .padding(14)
                 }
             }
             .surfaceCard(padding: 0, radius: 16, shadow: false)
